@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import Rows from "@/components/Rows.astro";
+import Section from "@/components/Section.astro";
+import ToolShowcase from "@/components/ToolShowcase.astro";
+import Page from "@/layouts/Page.astro";
+import { pathsFor } from "@/lib/catalog";
+import { toolPages } from "@/lib/pages/tools";
+import { toolSchema } from "@/lib/schema";
+
+export const getStaticPaths = (() => pathsFor(toolPages)) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props;
+---
+
+<Page
+  section="tools"
+  page={page}
+  schema={[toolSchema(page)]}
+  contact={{ lead: page.hire.title, body: page.hire.body }}
+>
+  {page.notice && <p slot="hero" class="max-w-xl type-small text-muted">{page.notice}</p>}
+
+  <Section titleId="glance-title" lead="At a glance." rest="Real code, real numbers.">
+    <ToolShowcase tool={page} intro={false} />
+  </Section>
+
+  <Section titleId="features-title" lead="What you get." rest={`Why teams use ${page.name}.`}>
+    <Rows items={page.features} />
+  </Section>
+</Page>

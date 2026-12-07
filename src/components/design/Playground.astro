@@ -1,0 +1,159 @@
+---
+// A component's playground on /studio/components/: the live example on the left and its controls on
+// the right. Put one element per combination of the `case` controls in the slot, each with
+// `data-case` set to its key from `combinations()`; the first combination shows until a control
+// changes. Text, count, class and attribute controls change the visible example in place.
+import type { Control } from "@/lib/playground";
+
+type Props = {
+  /** Names the controls for screen readers, such as "Button". */
+  name: string;
+  controls: readonly Control[];
+  /** Centre small examples, such as a button; wide ones start at the top left. */
+  align?: "center" | "start";
+};
+
+const { name, controls, align = "center" } = Astro.props;
+const segment =
+  "inline-flex min-h-10 cursor-pointer items-center px-3 type-small ring-1 ring-line ring-inset transition-colors duration-150 ease-out peer-checked:bg-ink peer-checked:text-paper peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
+const field =
+  "block min-h-10 w-full bg-paper px-3 type-body text-ink ring-1 ring-line ring-inset focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none pointer-fine:type-small";
+const initial = Object.fromEntries(
+  controls.flatMap((control) =>
+    control.kind === "attr" ? [[control.attribute, control.value]] : [],
+  ),
+);
+---
+
+<div class="grid grid-cols-1 gap-1 lg:grid-cols-[minmax(0,1fr)_16rem]" data-playground>
+  <div
+    {...initial}
+    class:list={[
+      "flex min-h-64 min-w-0 bg-ink/3 p-6 sm:p-10",
+      align === "center" ? "items-center justify-center" : "items-start",
+    ]}
+    data-preview
+  >
+    <div class:list={["min-w-0", align === "start" && "w-full"]}>
+      <slot />
+    </div>
+  </div>
+  <form class="grid content-start gap-6 bg-ink/3 p-6" aria-label={`${name} controls`}>
+    {
+      controls.map((control) =>
+        control.kind === "text" ? (
+          <label class="grid gap-2">
+            <span class="type-label text-muted">{control.label}</span>
+            <input class={field} name={control.name} value={control.value} autocomplete="off" spellcheck="false" />
+          </label>
+        ) : control.kind === "case" && control.options.length > 5 ? (
+          <label class="grid gap-2">
+            <span class="type-label text-muted">{control.label}</span>
+            <select class={field} name={control.name}>
+              {control.options.map((option) => (
+                <option value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <fieldset class="grid gap-2">
+            <legend class="mb-2 type-label text-muted">{control.label}</legend>
+            <div class="flex flex-wrap gap-1">
+              {(control.kind === "count" ? control.options.map(String) : control.options.map((option) => option.value)).map(
+                (value, i) => {
+                  const checked =
+                    control.kind === "case" ? i === 0 : String(control.value) === value;
+                  const label =
+                    control.kind === "count" ? value : (control.options[i]?.label ?? value);
+                  return (
+                    <label class="relative">
+                      <input
+                        class="peer sr-only"
+                        type="radio"
+                        name={control.name}
+                        value={value}
+                        checked={checked}
+                      />
+                      <span class={segment}>{label}</span>
+                    </label>
+                  );
+                },
+              )}
+            </div>
+          </fieldset>
+        ),
+      )
+    }
+    <script type="application/json" data-controls set:html={JSON.stringify(controls)} />
+  </form>
+</div>
+
+<script>
+  import type { Control } from "@/lib/playground";
+
+  const classes = (text = "") => text.split(" ").filter(Boolean);
+
+  /** Replace an element's own text, keeping its child elements, such as a link's chevron. */
+  function setText(element: Element, value: string) {
+    const own = [...element.childNodes].find(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+    );
+    if (own) {
+      own.textContent = value;
+    } else if (element.children.length === 0) {
+      element.textContent = value;
+    }
+  }
+
+  for (const playground of document.querySelectorAll<HTMLElement>("[data-playground]")) {
+    const form = playground.querySelector("form");
+    const preview = playground.querySelector<HTMLElement>("[data-preview]");
+    const json = playground.querySelector("[data-controls]")?.textContent;
+    if (!form || !preview || !json) {
+      continue;
+    }
+    const controls: Control[] = JSON.parse(json);
+    const update = () => {
+      const data = new FormData(form);
+      const value = (name: string) => String(data.get(name) ?? "");
+      const key = controls
+        .filter((control) => control.kind === "case")
+        .map((control) => `${control.name}=${value(control.name)}`)
+        .join("&");
+      for (const example of preview.querySelectorAll<HTMLElement>("[data-case]")) {
+        example.hidden = example.dataset.case !== key;
+      }
+      for (const control of controls) {
+        if (control.kind === "text") {
+          const text = (control.template ?? `{${control.name}}`).replace(/\{(\w+)\}/g, (_, name: string) =>
+            value(name),
+          );
+          for (const element of preview.querySelectorAll(control.target)) {
+            setText(element, text.trim());
+          }
+        } else if (control.kind === "count") {
+          // Count within each list, so every prerendered example shows the same number.
+          const shown = Number(value(control.name));
+          const seen = new Map<Element | null, number>();
+          for (const element of preview.querySelectorAll<HTMLElement>(control.target)) {
+            const index = seen.get(element.parentElement) ?? 0;
+            seen.set(element.parentElement, index + 1);
+            element.hidden = index >= shown;
+          }
+        } else if (control.kind === "class") {
+          const all = control.options.flatMap((option) => classes(option.classes));
+          const chosen = control.options.find((option) => option.value === value(control.name));
+          for (const element of preview.querySelectorAll(control.target)) {
+            element.classList.remove(...all);
+            element.classList.add(...classes(chosen?.classes));
+          }
+        } else if (control.kind === "attr") {
+          preview.setAttribute(control.attribute, value(control.name));
+        }
+      }
+    };
+    form.addEventListener("input", update);
+    form.addEventListener("submit", (event) => event.preventDefault());
+    update();
+  }
+</script>

@@ -1,0 +1,40 @@
+---
+// Plans and prices, with the featured plan on an ink block. Each plan's card is its anchor.
+import Button from "@/components/Button.astro";
+import Checklist from "@/components/Checklist.astro";
+import Section from "@/components/Section.astro";
+import { pricing } from "@/lib/home";
+import { plans } from "@/lib/plans";
+import { site } from "@/lib/site";
+---
+
+<Section id="pricing" titleId="pricing-title" lead={pricing.lead} rest={pricing.rest}>
+  <ul class="grid grid-cols-1 gap-8 md:grid-cols-2" role="list">
+    {
+      plans.map((plan) => (
+        <li id={plan.slug} class:list={["flex flex-col p-8 sm:p-12", plan.featured ? "riso" : "riso-light"]}>
+          <div class="flex items-center justify-between gap-4">
+            <h3 class="type-label">{plan.name}</h3>
+            {plan.featured && (
+              <span class="bg-hue px-2 py-1 type-label text-white">
+                Most popular
+              </span>
+            )}
+          </div>
+          <p class="mt-8 type-headline tabular-nums">{plan.price}</p>
+          <p class="mt-2 type-small text-muted">{plan.unit}</p>
+          <p class="mt-6 max-w-md type-body text-muted">{plan.summary}</p>
+          <Checklist items={plan.includes} size="sm" class="mt-8" />
+          <div class="mt-auto pt-12">
+            <Button href={site.bookingURL} variant={plan.featured ? "paper" : "ink"}>
+              Book a call
+            </Button>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="mt-8 type-small text-muted">
+    Prices exclude VAT. Product builds start with a fixed quote. Embedded engineers are billed by the day.
+  </p>
+</Section>

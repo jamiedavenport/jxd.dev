@@ -1,14 +1,50 @@
-/about / 301
-/contact / 301
-/how-we-work / 301
-/products / 301
-/products/* / 301
-/work / 301
-/blog /#writing 301
-/rss.xml / 301
-/about/ / 301
-/contact/ / 301
-/how-we-work/ / 301
-/products/ / 301
-/work/ / 301
-/blog/ /#writing 301
+# Retired URLs from earlier versions of jxd.dev, from the live sitemap and the git history.
+# Cloudflare follows these before serving assets, so never list a path that is now a page.
+# Static rules first, splats last. Each path is listed with and without its trailing slash.
+
+# Pages renamed or moved in the rebrand.
+/how-we-work /process/ 301
+/how-we-work/ /process/ 301
+/products /tools/ 301
+/products/ /tools/ 301
+/london /locations/london/ 301
+/london/ /locations/london/ 301
+/web-design /services/marketing/ 301
+/web-design/ /services/marketing/ 301
+/directory /stack/ 301
+/directory/ /stack/ 301
+/sitemap.xml /sitemap-index.xml 301
+/services/hiring /services/engineers/ 301
+/services/hiring/ /services/engineers/ 301
+
+# Sections hidden for now (2026-12-07). Temporary (302), so they can come back at the same URLs.
+/work /services/ 302
+/work/ /services/ 302
+/blog /services/ 302
+/blog/ /services/ 302
+/writing /services/ 302
+/writing/ /services/ 302
+/careers / 302
+/careers/ / 302
+/about / 302
+/about/ / 302
+/rss.xml /services/ 302
+/locations/hamburg /locations/ 302
+/locations/hamburg/ /locations/ 302
+/guides /services/ 302
+/guides/ /services/ 302
+/compare /services/ 302
+/compare/ /services/ 302
+
+# Whole sections that no longer exist.
+/products/* /tools/ 301
+/project/* /tools/ 301
+/work/* /services/ 302
+/blog/* /services/ 302
+/writing/* /services/ 302
+/guides/* /services/ 302
+/compare/* /services/ 302
+
+# The contact form and its thanks page are gone (2026-12-07): book a call or email instead.
+/contact/thanks /contact/ 301
+/contact/thanks/ /contact/ 301

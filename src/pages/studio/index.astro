@@ -1,0 +1,15 @@
+---
+// Open studio: the hub for the pages that show how JXD works, starting with the design system this
+// site runs on. Linked from the Resources menu.
+import EntryGrid from "@/components/EntryGrid.astro";
+import Section from "@/components/Section.astro";
+import Page from "@/layouts/Page.astro";
+import { studio } from "@/lib/catalog";
+import { hubs } from "@/lib/pages/hubs";
+---
+
+<Page section="studio" page={hubs.studio}>
+  <Section titleId="studio-list-title" lead="The design system." rest="Four views of the same code.">
+    <EntryGrid entries={studio} cta="Open" />
+  </Section>
+</Page>

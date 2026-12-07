@@ -1,0 +1,10 @@
+---
+// A small tag naming a stack, tool or topic: a muted label in a square hairline box.
+// One item in a list of tags: put Tags in a `<ul class="flex flex-wrap gap-2" role="list">`.
+type Props = {
+  /** The tag's text, in the slot: `<Tag>{tag}</Tag>`. */
+  children: string;
+};
+---
+
+<li class="px-2 py-1 type-label text-muted ring-1 ring-line ring-inset"><slot /></li>

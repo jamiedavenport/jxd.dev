@@ -1,0 +1,54 @@
+---
+// How an engagement runs, step by step, then an ink block: what we focus on (security low down, UX up
+// top) by default, or a page's own aside. Defaults to the homepage copy.
+import Section from "@/components/Section.astro";
+import type { Point, Step } from "@/lib/content-types";
+import { process } from "@/lib/home";
+
+type Props = {
+  lead?: string;
+  rest?: string;
+  steps?: readonly Step[];
+  /** A page's own note on the ink block, in place of the focus points. */
+  aside?: Point;
+};
+
+const { lead = process.lead, rest = process.rest, steps = process.steps, aside } = Astro.props;
+---
+
+<Section id="process" titleId="process-title" lead={lead} rest={rest}>
+  <ol class="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" role="list">
+    {
+      steps.map((step, i) => (
+        <li class="flex flex-col">
+          <div class="flex items-center gap-3">
+            <span class="size-2 shrink-0 bg-hue" aria-hidden="true" />
+            <span class="type-label text-muted tabular-nums">{step.when}</span>
+          </div>
+          <h3 class="mt-4 type-item">
+            <span class="sr-only">Step {i + 1}: </span>
+            {step.title}
+          </h3>
+          <p class="mt-2 type-body text-muted">{step.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+  {
+    aside ? (
+      <div class="mt-16 grid grid-cols-1 gap-x-8 gap-y-4 riso p-8 sm:p-12 md:grid-cols-2 md:items-baseline lg:p-16">
+        <h3 class="max-w-md type-subheading">{aside.title}</h3>
+        <p class="max-w-md type-body text-muted">{aside.body}</p>
+      </div>
+    ) : (
+      <ul class="mt-16 grid grid-cols-1 gap-x-8 gap-y-10 riso p-8 sm:p-12 md:grid-cols-2 lg:p-16" role="list">
+        {process.focus.map((point) => (
+          <li>
+            <h3 class="type-subheading">{point.title}</h3>
+            <p class="mt-4 max-w-md type-body text-muted">{point.body}</p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Section>

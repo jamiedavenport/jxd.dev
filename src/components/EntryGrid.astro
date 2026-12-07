@@ -1,0 +1,35 @@
+---
+// Grid of linked cards for catalog entries, each with a colour panel, used by hub pages (services,
+// locations, tools…) and for related pages.
+import CardGrid from "@/components/CardGrid.astro";
+import PanelCard from "@/components/PanelCard.astro";
+import type { Entry } from "@/lib/catalog";
+
+type Props = {
+  entries: readonly Entry[];
+  /** Card heading level: h3 under a section heading, h2 straight under the page title. */
+  headingLevel?: "h2" | "h3";
+  cta: string;
+  columns?: 2 | 3 | 4;
+};
+
+const { entries, headingLevel = "h3", cta, columns = 3 } = Astro.props;
+---
+
+<CardGrid columns={columns}>
+  {
+    entries.map((entry) => (
+      <li class="flex">
+        <PanelCard
+          href={entry.href}
+          title={entry.name}
+          summary={entry.summary}
+          drawing={entry.drawing}
+          hue={entry.hue}
+          cta={cta}
+          headingLevel={headingLevel}
+        />
+      </li>
+    ))
+  }
+</CardGrid>

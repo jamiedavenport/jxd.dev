@@ -1,0 +1,52 @@
+---
+// One entry on the /studio/components/ page: the component's name, what it does (its own opening
+// comment), its file, its props and how many files use it, then its playground in the slot.
+import { docFor } from "@/lib/component-docs";
+
+type Props = {
+  /** Path inside src, such as "components/Button.astro". */
+  path: string;
+};
+
+const { path } = Astro.props;
+const doc = docFor(path);
+const id = `c-${doc.name.toLowerCase()}`;
+// Backticked words in a comment become inline code; odd-numbered parts sat between backticks.
+const description = doc.comment?.split("`");
+const pathParts = `src/${doc.path}`.split("/");
+---
+
+<article id={id} class="py-12 sm:py-16" aria-labelledby={`${id}-title`}>
+  <div class="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+    <div class="min-w-0">
+      <h3 id={`${id}-title`} class="type-subheading">{doc.name}</h3>
+      {
+        description && (
+          <p class="mt-3 max-w-prose type-body text-muted">
+            {description.map((part, i) => (i % 2 === 1 ? <code class="font-mono text-ink">{part}</code> : part))}
+          </p>
+        )
+      }
+    </div>
+    <div class="min-w-0 type-small text-muted md:text-right">
+      <p>{pathParts.map((part, i) => (i < pathParts.length - 1 ? <>{part}/<wbr /></> : part))}</p>
+      <p>Used in {doc.uses} {doc.uses === 1 ? "file" : "files"}</p>
+    </div>
+  </div>
+  {
+    doc.props && (
+      <details class="group mt-6">
+        <summary class="inline-flex type-small min-h-10 cursor-pointer items-center text-ink focus-ring link-fade">
+          Props
+        </summary>
+        <pre
+          class="mt-2 overflow-x-auto riso p-6 type-code text-muted"
+          set:text={doc.props}
+        />
+      </details>
+    )
+  }
+  <div class="mt-8 min-w-0">
+    <slot />
+  </div>
+</article>

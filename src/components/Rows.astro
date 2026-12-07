@@ -1,0 +1,60 @@
+---
+// Rows separated by space, never rules: a title and a line of text, in columns that line up down the
+// page. The first column holds the item's `label`, such as a date or a timing.
+// A `note` sits in a last column on the right, such as a step's outcome. Give an item an `href` to
+// make its whole row a link, with a chevron.
+import Chevron from "@/components/Chevron.astro";
+
+type Props = {
+  items: readonly { label?: string; title: string; body: string; note?: string; href?: string }[];
+  /** Render an ordered list, for real sequences such as stages. */
+  ordered?: boolean;
+};
+
+const { items, ordered = false } = Astro.props;
+const List = ordered ? "ol" : "ul";
+// The indent column, a title column and the text, then a note or the link's chevron.
+const columns = (item: Props["items"][number]) =>
+  item.href
+    ? "md:grid-cols-[10rem_minmax(0,16rem)_minmax(0,1fr)_auto]"
+    : item.note
+      ? "md:grid-cols-[10rem_minmax(0,16rem)_minmax(0,1fr)_minmax(0,16rem)]"
+      : "md:grid-cols-[10rem_minmax(0,16rem)_minmax(0,1fr)]";
+---
+
+<List class="grid gap-y-4" role="list">
+  {
+    items.map((item) => {
+      const Row = item.href ? "a" : "div";
+      const Title = item.href ? "span" : "h3";
+      const Body = item.href ? "span" : "p";
+      const label = item.label;
+      return (
+        <li>
+          <Row
+            href={item.href}
+            class:list={[
+              "grid gap-2 py-4 md:items-baseline md:gap-10",
+              columns(item),
+              item.href && "group focus-ring focus-visible:-outline-offset-2",
+            ]}
+          >
+            {label ? (
+              <span class="type-label text-muted tabular-nums">{label}</span>
+            ) : (
+              <span class="hidden md:block" aria-hidden="true" />
+            )}
+            <Title class:list={["type-item", item.href && "group-fade"]}>{item.title}</Title>
+            <Body class="type-body text-muted">{item.body}</Body>
+            {item.note && <span class="type-small text-muted md:text-right">{item.note}</span>}
+            {item.href && (
+              <span class="hidden text-muted md:block">
+                <Chevron />
+              </span>
+            )}
+          </Row>
+        </li>
+      );
+    })
+  }
+</List>

@@ -1,0 +1,57 @@
+---
+import Legal from "@/layouts/Legal.astro";
+import { site } from "@/lib/site";
+---
+
+<Legal
+  title="Terms of use"
+  lead="Terms of use."
+  rest="The rules for this site."
+  description="The terms that apply when you use jxd.dev, the website of JXD Ltd, covering use of the site, intellectual property and liability."
+>
+  <p>
+    These terms apply to your use of jxd.dev. They do not cover client engagements, which each have their own
+    written agreement. By using this site you accept these terms.
+  </p>
+
+  <h2>Who we are</h2>
+  <p>
+    This site is run by {site.legalName}, a company registered in England and Wales. You can contact us at{" "}
+    <a href={`mailto:${site.email}`}>{site.email}</a>.
+  </p>
+
+  <h2>Using this site</h2>
+  <p>
+    You may read, share and link to this site for any lawful purpose. Please do not try to disrupt it, gain
+    unauthorised access to it, or collect its content by automated means in a way that harms its performance.
+  </p>
+  <p>We may change, suspend or remove any part of the site at any time without notice.</p>
+
+  <h2>Intellectual property</h2>
+  <p>
+    The content, design and branding of this site belong to {site.legalName} unless stated otherwise. Open source
+    tools we publish are covered by the licence in their own repository, not by these terms.
+  </p>
+
+  <h2>Information on this site</h2>
+  <p>
+    Prices and examples on this site are for general information. They are not an offer or professional
+    advice for your situation. A project starts only when we both sign a written agreement.
+  </p>
+
+  <h2>Liability</h2>
+  <p>
+    We work to keep this site accurate and available, but we provide it as it is. To the extent the law allows, we
+    are not liable for any loss caused by using the site or relying on its content. Nothing in these terms limits
+    liability that cannot be limited by law.
+  </p>
+
+  <h2>Links to other sites</h2>
+  <p>We link to other sites for your convenience. We are not responsible for their content or their policies.</p>
+
+  <h2>Governing law</h2>
+  <p>These terms are governed by the law of England and Wales, and its courts have exclusive jurisdiction.</p>
+
+  <h2>Changes to these terms</h2>
+  <p>We may update these terms. The version on this page is the one that applies.</p>
+</Legal>

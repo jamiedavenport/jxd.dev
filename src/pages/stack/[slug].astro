@@ -1,0 +1,38 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import EntryGrid from "@/components/EntryGrid.astro";
+import Rows from "@/components/Rows.astro";
+import Section from "@/components/Section.astro";
+import Cells from "@/components/company/Cells.astro";
+import Faq from "@/components/home/Faq.astro";
+import Page from "@/layouts/Page.astro";
+import { pathsFor, pick, sections, services } from "@/lib/catalog";
+import { stackPages } from "@/lib/pages/stack";
+
+export const getStaticPaths = (() => pathsFor(stackPages)) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props;
+---
+
+<Page section="stack" page={page}>
+  <Section titleId="why-title" lead={`Why ${page.name}.`} rest="What it gives your product.">
+    <Cells items={page.why} marker="dot" />
+  </Section>
+
+  <Section
+    titleId="build-title"
+    lead="What we build with it."
+    rest="The services it powers."
+    link={{ href: sections.services.href, label: "All services" }}
+  >
+    <EntryGrid entries={pick(services, page.services)} cta="Learn more" columns={4} />
+  </Section>
+
+  <Section titleId="practice-title" lead="How we use it well." rest="Lessons from real projects.">
+    <Rows items={page.practices} />
+  </Section>
+
+  <Faq lead="Common questions." rest="Straight answers." items={page.faq} />
+</Page>

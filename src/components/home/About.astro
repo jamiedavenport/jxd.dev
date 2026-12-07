@@ -1,0 +1,41 @@
+---
+// The founder and the team, with a collage portrait.
+import Facts from "@/components/Facts.astro";
+import Panel from "@/components/Panel.astro";
+import Prints from "@/components/Prints.astro";
+import Section from "@/components/Section.astro";
+import { about } from "@/lib/home";
+import { photos } from "@/lib/photos";
+
+const { founder, team } = about;
+---
+
+<Section id="about" titleId="about-title" lead={about.lead} rest={about.rest}>
+  <div
+    class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16"
+  >
+    <div>
+      <Prints>
+        <Panel
+          drawing="portrait"
+          variant="collage"
+          photo={photos.laptop}
+          sizes="(min-width: 1280px) 789px, (min-width: 1024px) calc(69.44vw - 100px), (min-width: 640px) max(calc(100vw - 80px), 683px), min(calc(166.67vw - 80px), 598px)"
+          class="aspect-portrait max-h-112 w-full sm:max-h-128 lg:max-h-none"
+        />
+      </Prints>
+    </div>
+    <div class="min-w-0">
+      <h3 class="type-subheading">{founder.name}</h3>
+      <p class="mt-2 text-muted">{founder.role}</p>
+      <div class="mt-8 max-w-prose space-y-4 type-body text-muted">
+        {founder.bio.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <Facts items={founder.facts} class="mt-12" />
+      <div class="mt-12 riso-light p-8 sm:p-12">
+        <h4 class="type-item">{team.title}</h4>
+        <p class="mt-3 max-w-prose type-body text-muted">{team.body}</p>
+      </div>
+    </div>
+  </div>
+</Section>

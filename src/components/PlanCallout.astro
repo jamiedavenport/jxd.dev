@@ -1,0 +1,29 @@
+---
+// The plan a page recommends: its name, its price and unit, and a note on why it fits, then Book a
+// call and a link to the plan on /pricing/. Used under a section heading on service and audience pages.
+import Button from "@/components/Button.astro";
+import TextLink from "@/components/TextLink.astro";
+import { sections } from "@/lib/catalog";
+import type { Plan } from "@/lib/plans";
+import { site } from "@/lib/site";
+
+type Props = {
+  /** The plan from src/lib/plans.ts, with a note on why it fits the page's reader or what the price covers. */
+  plan: Plan & { note: string };
+};
+
+const { plan } = Astro.props;
+---
+
+<div class="grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+  <div>
+    <h3 class="type-label text-muted">{plan.name}</h3>
+    <p class="mt-4 type-headline tabular-nums">{plan.price}</p>
+    <p class="mt-3 text-muted">{plan.unit}</p>
+    <p class="mt-6 max-w-md type-body text-muted">{plan.note}</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+    <Button href={site.bookingURL}>Book a call</Button>
+    <TextLink href={`${sections.pricing.href}#${plan.slug}`}>See pricing</TextLink>
+  </div>
+</div>

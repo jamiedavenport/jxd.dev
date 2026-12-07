@@ -1,0 +1,135 @@
+---
+// One open source tool at a glance: its name and pitch, a command to copy, its GitHub stars and key
+// facts in a small grid, and links, beside a real example on an ink panel. Used for the featured tool
+// on the homepage and at the top of each tool's page.
+import githubDark from "@shikijs/themes/github-dark";
+import { Code } from "astro:components";
+import TextLink from "@/components/TextLink.astro";
+import { formatCount, getStars } from "@/lib/github";
+import type { ToolPage } from "@/lib/pages/tools";
+
+type Props = {
+  tool: ToolPage;
+  /**
+   * Show the name and pitch above the command, and every link. Off on the tool's own page, where the
+   * hero has the name, the pitch and the first two links.
+   */
+  intro?: boolean;
+};
+
+const { tool, intro = true } = Astro.props;
+// GitHub's dark theme on the ink panel, and long lines wrap.
+// off-scale: a transparent editor background, a Shiki theme value, so the ink panel shows through.
+const theme = { ...githubDark, colors: { ...githubDark.colors, "editor.background": "#00000000" } };
+const stars = await getStars(tool.repo);
+const facts = [
+  ...(stars === undefined ? [] : [{ value: formatCount(stars), label: "GitHub stars" }]),
+  ...tool.facts,
+];
+// The hero on the tool's page links to the first link and GitHub, so the list leaves them out there.
+const links = intro ? [...tool.links, tool.github] : tool.links.slice(1);
+---
+
+<div data-tool-showcase>
+  <article class="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
+    <div class="flex min-w-0 flex-col">
+      {
+        intro && (
+          <>
+            <h3 class="type-subheading">
+              <a href={tool.href} class="focus-ring link-fade">
+                {tool.name}
+              </a>
+            </h3>
+            <p class="mt-4 max-w-md type-body text-muted">{tool.pitch}</p>
+          </>
+        )
+      }
+      <div
+        class:list={[
+          "flex max-w-md items-center justify-between gap-3 riso-light pl-4 type-code",
+          intro && "mt-10",
+        ]}
+      >
+        <code class="min-w-0 truncate" title={tool.command}>
+          <span class="text-muted select-none" aria-hidden="true">$ </span>{tool.command}
+        </code>
+        <button
+          type="button"
+          data-copy={tool.command}
+          aria-label={`Copy: ${tool.command}`}
+          class="min-h-11 w-20 shrink-0 touch-manipulation type-small text-muted select-none focus-ring link-fade focus-visible:-outline-offset-2"
+        >
+          <span data-copy-label>Copy</span>
+        </button>
+      </div>
+      <span class="sr-only" aria-live="polite" data-copy-status></span>
+      <dl class="mt-10 grid max-w-md grid-cols-2 gap-x-8 gap-y-6">
+        {
+          facts.map((fact) => (
+            <div>
+              <dt class="type-label text-muted">{fact.label}</dt>
+              <dd class="mt-2 type-subheading tabular-nums">{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        links.length > 0 && (
+          <ul class="mt-auto flex flex-wrap gap-x-8 pt-10" role="list">
+            {links.map((link) => (
+              <li>
+                <TextLink href={link.href} size="sm">
+                  {link.label}
+                </TextLink>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    <div class="min-w-0 riso">
+      <p class="border-b border-line px-6 py-3 type-label text-muted">
+        {tool.example.file}
+      </p>
+      <div class="code p-6 type-code" aria-label={`${tool.name} example`} role="group">
+        <Code code={tool.example.code} lang={tool.example.lang} theme={theme} wrap />
+      </div>
+    </div>
+  </article>
+</div>
+
+<style>
+  .code :global(pre) {
+    background: transparent;
+  }
+</style>
+
+<script>
+  for (const showcase of document.querySelectorAll<HTMLElement>("[data-tool-showcase]")) {
+    const status = showcase.querySelector<HTMLElement>("[data-copy-status]");
+    for (const button of showcase.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+      const label = button.querySelector<HTMLElement>("[data-copy-label]");
+      let timer: number | undefined;
+      const show = (text: string, announcement: string) => {
+        if (label) {
+          label.textContent = text;
+        }
+        if (status) {
+          status.textContent = announcement;
+        }
+      };
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy ?? "");
+          show("Copied", "Command copied");
+        } catch {
+          show("Failed", "Copy failed");
+        }
+        window.clearTimeout(timer);
+        // Clear the announcement too, so the next copy is announced again.
+        timer = window.setTimeout(() => show("Copy", ""), 1600);
+      });
+    }
+  }
+</script>

@@ -1,0 +1,43 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import EntryGrid from "@/components/EntryGrid.astro";
+import PlanCallout from "@/components/PlanCallout.astro";
+import Section from "@/components/Section.astro";
+import Cells from "@/components/company/Cells.astro";
+import Faq from "@/components/home/Faq.astro";
+import Proof from "@/components/home/Proof.astro";
+import Page from "@/layouts/Page.astro";
+import { pathsFor, pick, sections, services } from "@/lib/catalog";
+import { audiencePages } from "@/lib/pages/audiences";
+import { midSentence } from "@/lib/text";
+
+export const getStaticPaths = (() => pathsFor(audiencePages)) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props;
+---
+
+<Page section="audiences" page={page}>
+  <Section titleId="problems-title" lead="Sound familiar?" rest={`What we hear from ${midSentence(page.name)}.`}>
+    <Cells items={page.problems} marker="dot" />
+  </Section>
+
+  <Section
+    titleId="help-title"
+    lead="How we help."
+    rest="The services that fit best."
+    link={{ href: sections.services.href, label: "All services" }}
+  >
+    <EntryGrid entries={pick(services, page.services)} cta="Learn more" />
+  </Section>
+
+  <Proof lead="What to expect." rest="In numbers." items={page.proof} />
+
+
+  <Section titleId="fit-title" lead="The best fit." rest="Where most teams like yours start.">
+    <PlanCallout plan={page.plan} />
+  </Section>
+
+  <Faq lead="Questions." rest={`From ${midSentence(page.name)} like you.`} items={page.faq} />
+</Page>

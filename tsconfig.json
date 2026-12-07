@@ -1,6 +1,7 @@
 {
-  "extends": "astro/tsconfigs/strict",
+  "extends": "astro/tsconfigs/strictest",
   "compilerOptions": {
+    "exactOptionalPropertyTypes": false,
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "paths": {
@@ -8,5 +9,5 @@
     }
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+  "exclude": ["dist", "dist-*", "playwright-report", "test-results"]
 }

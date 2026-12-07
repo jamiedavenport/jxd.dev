@@ -1,0 +1,76 @@
+---
+import Icon from "@/components/Icon.astro";
+import ScrollRegion from "@/components/ScrollRegion.astro";
+import Section from "@/components/Section.astro";
+import Cells from "@/components/company/Cells.astro";
+import Faq from "@/components/home/Faq.astro";
+import Pricing from "@/components/home/Pricing.astro";
+import Page from "@/layouts/Page.astro";
+import { pricingPage as page } from "@/lib/pages/company";
+import { plans } from "@/lib/plans";
+
+const { comparison } = page;
+---
+
+<Page section="pricing" page={page}>
+  <Pricing />
+
+  <Section id="compare" titleId="compare-title" lead={comparison.lead} rest={comparison.rest}>
+    <ScrollRegion aria-labelledby="compare-caption">
+      <table class="w-full min-w-xl border-collapse text-left type-small">
+        <caption id="compare-caption" class="sr-only">{comparison.caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="w-1/3 pt-2 pb-4 pr-6 type-label text-muted">
+              Included
+            </th>
+            {
+              plans.map((plan) => (
+                <th scope="col" class="pt-2 pb-4 pr-6 font-medium">
+                  {plan.name}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            comparison.rows.map((row) => (
+              <tr class="border-t border-line">
+                <th scope="row" class="py-4 pr-6 font-normal text-muted">
+                  {row.feature}
+                </th>
+                {plans.map((plan) => {
+                  const value = row.values[plan.slug];
+                  return (
+                    <td class="py-4 pr-6">
+                      {value === true ? (
+                        <>
+                          <Icon name="check" class="text-hue" />
+                          <span class="sr-only">Included</span>
+                        </>
+                      ) : typeof value === "boolean" ? (
+                        <>
+                          <Icon name="minus" class="text-muted" />
+                          <span class="sr-only">Not included</span>
+                        </>
+                      ) : (
+                        value
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </ScrollRegion>
+  </Section>
+
+  <Section id="how" titleId="how-title" lead={page.how.lead} rest={page.how.rest}>
+    <Cells items={page.how.items} columns={4} />
+  </Section>
+
+  <Faq {...page.faq} />
+</Page>

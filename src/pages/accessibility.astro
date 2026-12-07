@@ -1,0 +1,45 @@
+---
+import Legal from "@/layouts/Legal.astro";
+import { site } from "@/lib/site";
+---
+
+<Legal
+  title="Accessibility statement"
+  lead="Accessibility."
+  rest="Built for everyone."
+  description="How JXD makes jxd.dev accessible to everyone: our WCAG 2.2 AA target, what we test, known issues and how to report a problem."
+>
+  <p>
+    We want everyone to be able to use jxd.dev, whatever device, browser or assistive technology they use. Good
+    user experience is central to how we build software, and that starts with our own site.
+  </p>
+
+  <h2>Our target</h2>
+  <p>
+    We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA across the whole site.
+  </p>
+
+  <h2>What we test</h2>
+  <ul>
+    <li>Every page can be used with a keyboard alone, with a visible focus indicator.</li>
+    <li>Text meets AA contrast against its background.</li>
+    <li>Pages work at 200% zoom and on screens 320 pixels wide without sideways scrolling.</li>
+    <li>Headings, landmarks and labels are announced correctly by VoiceOver and NVDA.</li>
+    <li>Animation respects the reduced motion setting in your operating system.</li>
+    <li>Images and diagrams that carry meaning have text alternatives.</li>
+  </ul>
+
+  <h2>Known issues</h2>
+  <p>
+    We are not aware of any accessibility issues on this site. If you find one, please tell us so we can fix it.
+  </p>
+
+  <h2>Report a problem</h2>
+  <p>
+    If something on this site does not work for you, email <a href={`mailto:${site.email}`}>{site.email}</a> with
+    the page address and what went wrong. We aim to reply within two working days.
+  </p>
+
+  <h2>About this statement</h2>
+  <p>This statement was last reviewed on 6 December 2026.</p>
+</Legal>

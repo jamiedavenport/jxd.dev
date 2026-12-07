@@ -1,0 +1,37 @@
+---
+// The closing call to action: a heading, an optional line of context, then book a call or email.
+// Page.astro adds it to every inner page but /contact/; a page can pass its own copy. With no props,
+// it uses the homepage copy.
+import Button from "@/components/Button.astro";
+import TextLink from "@/components/TextLink.astro";
+import type { Heading } from "@/lib/content-types";
+import { contact } from "@/lib/home";
+import { site } from "@/lib/site";
+
+/** A page's own words. `lead` is required, so a `body` passed alone is a type error, not dropped. */
+type Copy = Heading & {
+  /** A line of context under the heading. */
+  body?: string;
+};
+
+type Props = Copy | { [Key in keyof Copy]?: never };
+
+const { lead, rest, body }: Copy = Astro.props.lead === undefined ? contact : Astro.props;
+---
+
+<section
+  id="contact"
+  aria-labelledby="contact-title"
+  class="section-y grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end"
+>
+  <div>
+    <h2 id="contact-title" class="max-w-3xl type-headline">
+      {rest ? `${lead} ${rest}` : lead}
+    </h2>
+    {body && <p class="mt-4 max-w-xl type-body text-muted">{body}</p>}
+  </div>
+  <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+    <Button href={site.bookingURL}>Book a call</Button>
+    <TextLink href={`mailto:${site.email}`}>{site.email}</TextLink>
+  </div>
+</section>

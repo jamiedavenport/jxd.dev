@@ -1,0 +1,24 @@
+---
+// The first four services as linked cards, rising in under the homepage hero.
+import CardGrid from "@/components/CardGrid.astro";
+import PanelCard from "@/components/PanelCard.astro";
+import { services } from "@/lib/catalog";
+---
+
+<CardGrid columns={4} class="section-y">
+  {
+    services.slice(0, 4).map((service, i) => (
+      <li class="rise flex" style={`--i: ${4 + i}`}>
+        <PanelCard
+          href={service.href}
+          title={service.name}
+          summary={service.summary}
+          drawing={service.drawing}
+          hue={service.hue}
+          cta="Learn more"
+          headingLevel="h2"
+        />
+      </li>
+    ))
+  }
+</CardGrid>

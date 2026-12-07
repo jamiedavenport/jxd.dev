@@ -1,0 +1,63 @@
+---
+// The site footer: contact details, every page group, the legal links and the skyline watermark.
+import Logo from "@/components/Logo.astro";
+import Skyline from "@/components/Skyline.astro";
+import { footerColumns, legalLinks } from "@/lib/catalog";
+import { site } from "@/lib/site";
+import { newTabAttrs } from "@/lib/text";
+
+const year = new Date().getFullYear();
+const linkClass = "inline-flex min-h-10 items-center focus-ring link-fade";
+---
+
+<footer class="mt-8 border-t border-line type-small text-muted">
+  <div class="mx-auto max-w-7xl px-6 sm:px-10">
+    <div
+      class="grid grid-cols-2 gap-x-8 gap-y-12 py-16 md:grid-cols-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(5,minmax(0,1fr))]"
+    >
+      <div class="col-span-2 md:col-span-3 lg:col-span-1">
+        <Logo class="text-ink" />
+        <p class="mt-3 max-w-md text-pretty">{site.tagline}</p>
+        <ul class="mt-4" role="list">
+          <li><a href={`mailto:${site.email}`} class:list={[linkClass, "text-ink"]}>{site.email}</a></li>
+          <li>
+            <a href={site.bookingURL} {...newTabAttrs(site.bookingURL)} class={linkClass}>Book a call</a>
+          </li>
+        </ul>
+      </div>
+      {
+        footerColumns.map((column) => (
+          <nav aria-label={column.title}>
+            <p class="type-label">{column.title}</p>
+            <ul class="mt-3" role="list">
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href} class={linkClass}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <div class="flex flex-col gap-2 pb-12 sm:flex-row sm:items-center sm:justify-between">
+      <p>&copy; {year} {site.legalName}. {site.location}.</p>
+      <nav aria-label="Legal">
+        <ul class="flex flex-wrap gap-x-6" role="list">
+          {
+            legalLinks.map((link) => (
+              <li>
+                <a href={link.href} class={linkClass}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <Skyline />
+</footer>

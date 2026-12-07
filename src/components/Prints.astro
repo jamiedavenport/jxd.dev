@@ -1,0 +1,37 @@
+---
+// Two prints behind a hero panel, so it has depth: the page hue's pale tint turned back 4 degrees
+// and a deep-ink halftone turned forward 3 degrees, each the size of the panel, like a hand of
+// prints. Put the panel in the slot. The wrapper adds the margin the turned corners need.
+type Props = {
+  class?: string;
+  style?: string;
+};
+
+const { class: className, style } = Astro.props;
+---
+
+<div class:list={["prints relative m-8", className]} style={style}>
+  <div class="print print-tint" aria-hidden="true"></div>
+  <div class="print print-halftone" aria-hidden="true"></div>
+  <div class="relative"><slot /></div>
+</div>
+
+<style>
+  .print {
+    position: absolute;
+    inset: 0;
+  }
+  .print-tint {
+    rotate: -4deg;
+    background-color: var(--hue-pale);
+  }
+  .print-halftone {
+    rotate: 3deg;
+    background-color: var(--hue-deep);
+    background-image: radial-gradient(
+      color-mix(in oklch, var(--hue) 70%, transparent) 0.75px,
+      transparent 1.1px
+    );
+    background-size: 4px 4px;
+  }
+</style>

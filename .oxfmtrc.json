@@ -1,4 +1,13 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["dist/**", ".astro/**", ".wrangler/**", "bun.lock", "mise.lock"]
+  "ignorePatterns": [
+    "dist/**",
+    "dist-*/**",
+    ".astro/**",
+    ".wrangler/**",
+    "playwright-report/**",
+    "test-results/**",
+    "bun.lock",
+    "mise.lock"
+  ]
 }

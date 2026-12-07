@@ -1,0 +1,39 @@
+---
+import CardGrid from "@/components/CardGrid.astro";
+import PanelCard from "@/components/PanelCard.astro";
+import Section from "@/components/Section.astro";
+import Stars from "@/components/Stars.astro";
+import Cells from "@/components/company/Cells.astro";
+import Page from "@/layouts/Page.astro";
+import { hubs } from "@/lib/pages/hubs";
+import { reasons, toolsByStars } from "@/lib/pages/tools";
+
+const tools = await toolsByStars();
+---
+
+<Page section="tools" page={hubs.tools}>
+  <Section titleId="tools-title" lead="Published tools." rest="Free to use, open to read.">
+    <CardGrid columns={2}>
+      {
+        tools.map((tool) => (
+          <li class="flex">
+            <PanelCard
+              href={tool.href}
+              title={tool.name}
+              summary={tool.summary}
+              drawing={tool.drawing}
+              hue={tool.hue}
+              cta="View the tool"
+            >
+              <Stars repo={tool.repo} slot="meta" />
+            </PanelCard>
+          </li>
+        ))
+      }
+    </CardGrid>
+  </Section>
+
+  <Section titleId="why-title" lead="Why we publish our tools." rest="Three reasons.">
+    <Cells items={reasons} marker="dot" />
+  </Section>
+</Page>

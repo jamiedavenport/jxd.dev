@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import EntryGrid from "@/components/EntryGrid.astro";
+import Section from "@/components/Section.astro";
+import Cells from "@/components/company/Cells.astro";
+import Faq from "@/components/home/Faq.astro";
+import Process from "@/components/home/Process.astro";
+import Page from "@/layouts/Page.astro";
+import { except, pathsFor, sections, services } from "@/lib/catalog";
+import { locationPages } from "@/lib/pages/locations";
+import { locationSchema } from "@/lib/schema";
+
+export const getStaticPaths = (() => pathsFor(locationPages)) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props;
+---
+
+<Page section="locations" page={page} schema={locationSchema(page)}>
+  <Section titleId="why-title" lead={page.headings.why} rest="What it means day to day.">
+    <Cells items={page.points} marker="dot" />
+  </Section>
+
+  <Section
+    titleId="loc-services-title"
+    lead="What we do."
+    rest={page.headings.services}
+    link={{ href: sections.services.href, label: "All services" }}
+  >
+    <EntryGrid entries={services} cta="Learn more" />
+  </Section>
+
+  <Process lead="How it runs." rest={page.headings.process} steps={page.steps} aside={page.headings.aside} />
+
+  <Faq lead="Questions." rest={page.headings.faq} items={page.faq} />
+
+  <Section titleId="other-location-title" lead="Also." rest="Other ways to work with us.">
+    <EntryGrid entries={except(locationPages, page.slug)} columns={2} cta="Learn more" />
+  </Section>
+</Page>

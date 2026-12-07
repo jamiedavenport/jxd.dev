@@ -1,0 +1,39 @@
+---
+// Labelled facts in two columns, such as where we are based: a small label, then the value. A fact
+// with an `href` links its value. `tone="paper"` on ink blocks gives links a paper underline and a
+// white focus ring.
+import type { Fact } from "@/lib/content-types";
+
+type Props = {
+  items: readonly Fact[];
+  tone?: "ink" | "paper";
+  class?: string;
+};
+
+const { items, tone = "ink", class: className } = Astro.props;
+---
+
+<dl class:list={["grid gap-y-4 type-small", className]}>
+  {
+    items.map((fact) => (
+      <div class="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-6 sm:grid-cols-[10rem_minmax(0,1fr)]">
+        <dt class="type-label text-muted">{fact.label}</dt>
+        <dd class="text-pretty">
+          {fact.href ? (
+            <a
+              href={fact.href}
+              class:list={[
+                "underline underline-offset-4 focus-ring link-fade",
+                tone === "paper" ? "decoration-paper/30 focus-visible:outline-white" : "decoration-line",
+              ]}
+            >
+              {fact.value}
+            </a>
+          ) : (
+            fact.value
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

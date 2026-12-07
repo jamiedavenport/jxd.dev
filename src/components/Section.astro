@@ -1,0 +1,28 @@
+---
+// A page section: vertical rhythm, a heading that names the section (`lead` and `rest` run together as
+// one sentence, in one colour), an optional link beside it, then the content. No eyebrow or section
+// number: the heading says what the section is. `id` goes on the section, for in-page links.
+import type { HTMLAttributes } from "astro/types";
+import TextLink from "@/components/TextLink.astro";
+import type { Link } from "@/lib/catalog";
+
+type Props = Omit<HTMLAttributes<"section">, "aria-labelledby"> & {
+  /** Id of the heading, which also names the section. */
+  titleId: string;
+  lead: string;
+  rest?: string;
+  link?: Link;
+};
+
+const { titleId, lead, rest, link, class: className, ...attrs } = Astro.props;
+---
+
+<section {...attrs} class:list={["section-y", className]} aria-labelledby={titleId}>
+  <div class="mb-12 flex flex-col gap-4 sm:mb-16 md:flex-row md:items-baseline md:justify-between md:gap-10">
+    <h2 id={titleId} class="max-w-3xl type-section">
+      {rest ? `${lead} ${rest}` : lead}
+    </h2>
+    {link && <TextLink href={link.href} size="sm" class="shrink-0 whitespace-nowrap">{link.label}</TextLink>}
+  </div>
+  <slot />
+</section>

@@ -1,0 +1,36 @@
+---
+// Common questions as an accordion. Defaults to the homepage questions.
+import Icon from "@/components/Icon.astro";
+import Section from "@/components/Section.astro";
+import type { Question } from "@/lib/content-types";
+import { faq } from "@/lib/home";
+
+type Props = {
+  lead?: string;
+  rest?: string;
+  items?: readonly Question[];
+};
+
+const { lead = faq.lead, rest = faq.rest, items = faq.items } = Astro.props;
+---
+
+<Section id="faq" titleId="faq-title" lead={lead} rest={rest}>
+  <ul class="divide-y divide-line" role="list">
+    {
+      items.map((item) => (
+        <li>
+          <details class="group">
+            <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 type-item focus-ring link-fade focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+              <span class="text-pretty">{item.q}</span>
+              <Icon
+                name="plus"
+                class="text-muted transition-transform duration-150 ease-out group-open:rotate-45 motion-reduce:transition-none"
+              />
+            </summary>
+            <p class="max-w-prose pb-6 type-body text-muted">{item.a}</p>
+          </details>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

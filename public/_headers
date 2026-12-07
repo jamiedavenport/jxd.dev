@@ -1,0 +1,22 @@
+# Cloudflare Workers static asset headers. Every matching rule applies, so /* covers every response.
+# Not set yet: Content-Security-Policy (the inline scripts and OpenPanel must be allowed first) and
+# Strict-Transport-Security (it commits every subdomain to HTTPS, so it is a separate decision).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: DENY
+
+# Astro fingerprints everything in /_astro/, so a changed file always gets a new name.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The font keeps a fixed name, so browsers keep it for a week and then revalidate.
+/fonts/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Share cards and the logo keep fixed names but change with the copy, so they are kept for a day.
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400

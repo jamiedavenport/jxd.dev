@@ -1,0 +1,57 @@
+---
+// An inner page: the shared document, the opening PageHero, the page's sections in the default slot,
+// then the closing call to action. Everything comes from `section` and `page`: the hue (the page's
+// own, or its section's), the breadcrumbs, the title and description, the hero and its panel. Content
+// for the hero's default slot (a notice under the calls to action) goes in the `hero` slot.
+import type { ComponentProps } from "astro/types";
+import Contact from "@/components/home/Contact.astro";
+import PageHero from "@/components/PageHero.astro";
+import Layout from "@/layouts/Layout.astro";
+import { sections, trail, type Section } from "@/lib/catalog";
+import type { HeroArt, PageCopy } from "@/lib/content-types";
+import type { Hue } from "@/lib/hues";
+
+type Props = Pick<ComponentProps<typeof Layout>, "noindex" | "schema"> & {
+  /** The catalog section the page sits in: its breadcrumb and, unless the page has one, its hue. */
+  section: Section;
+  /**
+   * The page's copy, plus its catalog entry's fields on an entry's own page: `name` and `href` add it
+   * to the breadcrumbs, `hue` prints the page in it, and `drawing` (with `photo`) draws the hero panel.
+   */
+  page: PageCopy & HeroArt & { name?: string; href?: string; hue?: Hue };
+  /**
+   * The closing call to action: on by default with the homepage copy, the page's own copy in its
+   * place, or off on /contact/, which is one.
+   */
+  contact?: boolean | ComponentProps<typeof Contact>;
+  /** Sibling pages on the breadcrumbs row: see PageHero. */
+  tabs?: ComponentProps<typeof PageHero>["tabs"];
+};
+
+const { section, page, contact = true, tabs, ...layout } = Astro.props;
+const breadcrumbs = trail(section, page.name && page.href ? { name: page.name, href: page.href } : undefined);
+const panel = page.drawing ? { drawing: page.drawing, photo: page.photo } : undefined;
+// The hero slot, rendered once: a conditional `slot="hero"` still counts as a slot when it renders
+// nothing, so only pass it on when it has content.
+const heroContent = Astro.slots.has("hero") ? (await Astro.slots.render("hero")).trim() : "";
+---
+
+<Layout
+  {...layout}
+  title={page.title}
+  description={page.description}
+  hue={page.hue ?? sections[section].hue}
+  breadcrumbs={breadcrumbs}
+>
+  {
+    heroContent ? (
+      <PageHero {...page.hero} breadcrumbs={breadcrumbs} panel={panel} tabs={tabs}>
+        <Fragment set:html={heroContent} />
+      </PageHero>
+    ) : (
+      <PageHero {...page.hero} breadcrumbs={breadcrumbs} panel={panel} tabs={tabs} />
+    )
+  }
+  <slot />
+  {contact && <Contact {...(contact === true ? {} : contact)} />}
+</Layout>

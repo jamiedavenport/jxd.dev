@@ -1,0 +1,109 @@
+---
+// A colour panel printed like a risograph: a dotted grid, an isometric line drawing with halftone
+// faces, a second ink slightly off register, and speckle grain. It prints in `hue`, or in the
+// page's hue when none is given.
+// `collage` is for hero and other prominent images: a duotone photo cut-out sits behind the drawing,
+// with solid faces and one loose hand-drawn loop instead of the off-register ink.
+import { Picture } from "astro:assets";
+import type { Hue } from "@/lib/hues";
+import { uniqueId } from "@/lib/ids";
+import { drawingBox, drawings, type DrawingName } from "@/lib/isometric";
+import type { Photo } from "@/lib/photos";
+
+type Props = {
+  drawing?: DrawingName;
+  hue?: Hue;
+  class?: string;
+} & (
+  | { variant?: "riso" }
+  | {
+      variant: "collage";
+      /** A photo printed as a two-ink duotone on the right of the panel. */
+      photo?: Photo;
+      /**
+       * The CSS width the photo needs, for the browser to pick a file. The photo covers the whole
+       * panel, so a panel taller than 4:3 needs its height × 4/3. Defaults to the hero column
+       * (`PageHero` and the homepage hero), on its prints.
+       */
+      sizes?: string;
+      /** Load the photo first, for a panel in the first screen. */
+      priority?: boolean;
+    }
+);
+
+const { drawing, hue, class: className } = Astro.props;
+const collage = Astro.props.variant === "collage" ? Astro.props : undefined;
+const variant = collage ? "collage" : "riso";
+const photo = collage?.photo;
+const sizes =
+  collage?.sizes ??
+  "(min-width: 1280px) 409px, (min-width: 1024px) calc(41.67vw - 119px), (min-width: 640px) calc(100vw - 144px), calc(100vw - 112px)";
+const lines = drawing ? drawings[drawing] : [];
+const uid = uniqueId("panel-");
+const loop = "M40 232 C 90 180, 210 170, 300 205 S 380 262, 300 276 S 120 262, 96 222 S 150 150, 236 158";
+---
+
+<div
+  data-hue={hue}
+  class:list={["panel relative overflow-hidden", `panel-${variant}`, className]}
+  style={`--halftone: url(#halftone-${uid})`}
+>
+  {
+    photo && (
+      <div class="panel-photo" aria-hidden="true">
+        <Picture
+          src={photo.src}
+          alt=""
+          formats={["avif", "webp"]}
+          fallbackFormat="jpg"
+          widths={[400, 640, 800, 960, 1200, 1600, 2000]}
+          sizes={sizes}
+          priority={collage?.priority ?? false}
+        />
+      </div>
+    )
+  }
+  <svg
+    viewBox={`0 0 ${drawingBox.width} ${drawingBox.height}`}
+    preserveAspectRatio="xMidYMid slice"
+    class="pointer-events-none absolute inset-0 size-full select-none"
+    aria-hidden="true"
+    fill="none"
+  >
+    <defs>
+      <pattern id={`dots-${uid}`} width="20" height="20" patternUnits="userSpaceOnUse">
+        <circle cx="10" cy="10" r="0.9" class="panel-dot"></circle>
+      </pattern>
+      <pattern id={`halftone-${uid}`} width="4" height="4" patternUnits="userSpaceOnUse">
+        <rect width="4" height="4" class="panel-halftone-bg"></rect>
+        <circle cx="2" cy="2" r="0.75" class="panel-halftone-dot"></circle>
+      </pattern>
+    </defs>
+    <rect width={drawingBox.width} height={drawingBox.height} fill={`url(#dots-${uid})`}></rect>
+    {
+      !collage && (
+        <g class="panel-misregister">
+          {lines.map((line) => (
+            <path d={line.d} class:list={["panel-misregister-line", line.dashed && "is-dashed"]} />
+          ))}
+        </g>
+      )
+    }
+    {
+      lines.map((line) => (
+        <path
+          d={line.d}
+          class:list={[
+            "panel-line",
+            line.dashed && "is-dashed",
+            line.fill === "panel" && "is-panel",
+            line.fill === "accent" && "is-accent",
+          ]}
+        />
+      ))
+    }
+    {collage && <path d={loop} class="panel-loop" />}
+  </svg>
+  <div class="panel-grain" aria-hidden="true"></div>
+  <slot />
+</div>

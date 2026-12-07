@@ -1,103 +1,72 @@
 ---
+// The document every page shares: metadata, structured data, the header, the main column, the footer
+// and analytics. Inner pages use Page.astro, which adds the opening block and the closing call to action.
 import "@/styles/global.css";
-import type { ImageMetadata } from "astro";
-import { ClientRouter } from "astro:transitions";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import type { Link } from "@/lib/catalog";
+import { tokenHex } from "@/lib/colour";
+import type { Hue } from "@/lib/hues";
+import { ogCard, ogImagePath } from "@/lib/og";
+import { pageGraph } from "@/lib/schema";
 import { site } from "@/lib/site";
+import globalCss from "@/styles/global.css?raw";
 
-interface Props {
+type Props = {
+  /**
+   * The page's name. The site name follows it in the title, unless that runs past 60 characters,
+   * the most search results show. The homepage leaves it out.
+   */
   title?: string;
   description?: string;
-  editorial?: boolean;
   noindex?: boolean;
-  canonicalPath?: string;
-  ogImage?: {
-    src: ImageMetadata;
-    alt: string;
-  };
-  article?: {
-    title: string;
-    publishedAt: Date;
-    updatedAt?: Date;
-  };
-}
+  /** Trail below Home, ending with the current page. Emits BreadcrumbList structured data. */
+  breadcrumbs?: Link[];
+  /** Extra schema.org nodes for this page, such as a Service (src/lib/schema.ts). */
+  schema?: Record<string, unknown>[];
+  /** The page's riso ink: its panels and the footer skyline print in it. Red when not set. */
+  hue?: Hue;
+};
 
 const {
-  title = "JXD | Serious software, built fast",
+  title,
   description = site.description,
-  editorial = false,
   noindex = false,
-  canonicalPath = Astro.url.pathname,
-  article,
-  ogImage,
+  breadcrumbs,
+  schema = [],
+  hue,
 } = Astro.props;
 
-const canonicalURL = new URL(canonicalPath, Astro.site);
-const homeURL = new URL("/", Astro.site).href;
-const markURL = new URL(site.mark, Astro.site).href;
-const socialImage = ogImage ? {
-  url: new URL(ogImage.src.src, Astro.site).href,
-  type: `image/${ogImage.src.format === "jpg" ? "jpeg" : ogImage.src.format}`,
-  width: ogImage.src.width,
-  height: ogImage.src.height,
-  alt: ogImage.alt,
-} : undefined;
-const contentFade = {
-  old: { name: "content-fade-out", duration: "140ms", easing: "ease-in", fillMode: "both" },
-  new: { name: "content-fade-in", duration: "160ms", delay: "140ms", easing: "ease-out", fillMode: "both" },
+// The browser chrome matches the page: --color-paper from global.css, as hex for older browsers.
+const themeColor = tokenHex(globalCss, "--color-paper");
+const withSite = `${title} | ${site.name}`;
+const fullTitle = !title ? `${site.name} | ${site.tagline}` : withSite.length > 60 ? title : withSite;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// Every page links the card the og-images integration draws for it after the build.
+const socialImage = {
+  url: new URL(ogImagePath(canonicalURL.pathname), Astro.site).href,
+  type: ogCard.type,
+  width: ogCard.width,
+  height: ogCard.height,
+  alt: `${site.name}: ${title ?? site.tagline}`,
 };
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${homeURL}#website`,
-      url: homeURL,
-      name: site.name,
-      inLanguage: "en-GB",
-      publisher: { "@id": `${homeURL}#organization` },
-    },
-    ...(article ? [{
-      "@type": "BlogPosting",
-      "@id": `${canonicalURL.href}#article`,
-      url: canonicalURL.href,
-      headline: article.title,
-      description,
-      ...(socialImage ? { image: socialImage.url } : {}),
-      datePublished: article.publishedAt.toISOString(),
-      dateModified: (article.updatedAt ?? article.publishedAt).toISOString(),
-      inLanguage: "en-GB",
-      author: { "@type": "Person", name: site.author.name, url: site.author.url },
-      publisher: { "@id": `${homeURL}#organization` },
-      isPartOf: { "@id": `${homeURL}#website` },
-      mainEntityOfPage: canonicalURL.href,
-    }] : []),
-    {
-      "@type": "ProfessionalService",
-      "@id": `${homeURL}#organization`,
-      name: site.name,
-      legalName: site.legalName,
-      url: homeURL,
-      logo: markURL,
-      email: site.email,
-      description: site.description,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "London",
-        addressCountry: "GB",
-      },
-    },
-  ],
-};
+const structuredData = pageGraph({
+  title: fullTitle,
+  description,
+  url: canonicalURL,
+  image: socialImage,
+  breadcrumbs,
+  schema,
+});
 ---
 
 <!doctype html>
-<html lang="en-GB" transition:animate="none">
+<html lang="en-GB">
   <head>
-    <ClientRouter />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#fdfdfc" />
+    <meta name="theme-color" content={themeColor} />
     <meta name="color-scheme" content="light" />
     <meta
       name="robots"
@@ -107,33 +76,21 @@ const structuredData = {
       <>
         <link rel="canonical" href={canonicalURL} />
         <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
-        <meta property="og:type" content={article ? "article" : "website"} />
+        <meta property="og:type" content="website" />
         <meta property="og:site_name" content={site.name} />
         <meta property="og:locale" content="en_GB" />
-        <meta property="og:title" content={title} />
+        <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonicalURL} />
-        {socialImage && (
-          <>
-            <meta property="og:image" content={socialImage.url} />
-            <meta property="og:image:type" content={socialImage.type} />
-            <meta property="og:image:width" content={String(socialImage.width)} />
-            <meta property="og:image:height" content={String(socialImage.height)} />
-            <meta property="og:image:alt" content={socialImage.alt} />
-            <meta name="twitter:image" content={socialImage.url} />
-            <meta name="twitter:image:alt" content={socialImage.alt} />
-          </>
-        )}
-        {article && (
-          <>
-            <meta name="author" content={site.author.name} />
-            <meta property="article:author" content={site.author.url} />
-            <meta property="article:published_time" content={article.publishedAt.toISOString()} />
-            {article.updatedAt && <meta property="article:modified_time" content={article.updatedAt.toISOString()} />}
-          </>
-        )}
-        <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
-        <meta name="twitter:title" content={title} />
+        <meta property="og:image" content={socialImage.url} />
+        <meta property="og:image:type" content={socialImage.type} />
+        <meta property="og:image:width" content={String(socialImage.width)} />
+        <meta property="og:image:height" content={String(socialImage.height)} />
+        <meta property="og:image:alt" content={socialImage.alt} />
+        <meta name="twitter:image" content={socialImage.url} />
+        <meta name="twitter:image:alt" content={socialImage.alt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={fullTitle} />
         <meta name="twitter:description" content={description} />
         <script
           is:inline
@@ -145,68 +102,48 @@ const structuredData = {
     <link rel="icon" type="image/svg+xml" href={site.mark} />
     <link
       rel="preload"
-      href="/fonts/InterVariable.woff2"
+      href="/fonts/AlloVariable.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
   </head>
-  <body class="min-h-dvh bg-[#fdfdfc] font-sans text-zinc-950 antialiased">
-    <main
-      class:list={[
-        "isolate outline-none",
-        !editorial && "mx-auto flex min-h-dvh max-w-2xl flex-col justify-center px-6 py-20 sm:px-10",
-      ]}
-      tabindex="-1"
-      transition:name="page-content"
-      transition:animate={{ forwards: contentFade, backwards: contentFade }}
+  <body class="min-h-dvh font-sans antialiased" data-hue={hue}>
+    <a
+      href="#main"
+      class="sr-only bg-ink type-small text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-2"
+      >Skip to content</a
     >
-      <slot />
-    </main>
+    <div class="flex min-h-dvh flex-col">
+      <SiteHeader />
+      <main id="main" class="mx-auto w-full max-w-7xl flex-1 px-6 outline-none sm:px-10" tabindex="-1">
+        <slot />
+      </main>
+      <SiteFooter />
+    </div>
     <script>
       import { OpenPanel } from "@openpanel/web";
 
-      document.addEventListener("astro:before-preparation", () => {
-        const mark = document.querySelector<HTMLElement>("[data-mark]");
-        if (!mark) {
-          return;
-        }
-        const bounds = mark.getBoundingClientRect();
-        // An off-screen mark has no useful snapshot to morph from.
-        if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) {
-          mark.style.viewTransitionName = "none";
-        }
-      });
-
-      document.addEventListener("astro:after-swap", () => {
-        const destination = window.location.hash === "#writing"
-          ? document.getElementById("writing")
-          : document.querySelector<HTMLElement>("main");
-        destination?.focus({ preventScroll: true });
-      });
-
-      document.addEventListener("astro:page-load", () => {
-        document.querySelector<HTMLElement>("[data-mark]")?.style.removeProperty("view-transition-name");
-      });
-
       if (import.meta.env.DEV) {
         // Pages without React islands lack the Fast Refresh preamble the dev React build expects.
-        const refresh = window as unknown as Record<string, unknown>;
-        refresh.$RefreshReg$ ??= () => {};
-        refresh.$RefreshSig$ ??= () => (type: unknown) => type;
+        if (!("$RefreshReg$" in window)) {
+          Object.assign(window, {
+            $RefreshReg$: () => {},
+            $RefreshSig$: () => (type: unknown) => type,
+          });
+        }
         void import("@/lib/agentation");
       }
 
       if (import.meta.env.PROD) {
-        const analytics = new OpenPanel({
+        // Exposed as window.op, OpenPanel's usual handle, so pages can call op.track().
+        const op = new OpenPanel({
           clientId: "a6f6914d-fb80-47b0-aabc-a2c167c60826",
-          trackScreenViews: false,
+          trackScreenViews: true,
           trackOutgoingLinks: true,
         });
-        document.addEventListener("astro:page-load", () => {
-          analytics.screenView(`${window.location.origin}${window.location.pathname}${window.location.search}`);
-        });
+        Object.assign(window, { op });
       }
     </script>
   </body>

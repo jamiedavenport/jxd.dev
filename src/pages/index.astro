@@ -1,94 +1,27 @@
 ---
-import { EnvelopeIcon, PhoneIcon } from "@heroicons/react/16/solid";
+import About from "@/components/home/About.astro";
+import Contact from "@/components/home/Contact.astro";
+import Faq from "@/components/home/Faq.astro";
+import Hero from "@/components/home/Hero.astro";
+import OpenSource from "@/components/home/OpenSource.astro";
+import Pricing from "@/components/home/Pricing.astro";
+import Process from "@/components/home/Process.astro";
+import Proof from "@/components/home/Proof.astro";
+import ServiceStrip from "@/components/home/ServiceStrip.astro";
+import Quote from "@/components/Quote.astro";
 import Layout from "@/layouts/Layout.astro";
-import Mark from "@/components/Mark.astro";
-import CaseStudies from "@/components/CaseStudies.astro";
-import { site } from "@/lib/site";
-import { formatDate, getPosts, postURL } from "@/lib/content";
-
-const posts = await getPosts({ includeDrafts: import.meta.env.DEV });
-
-const buttonClass =
-  "inline-flex flex-1 items-center justify-center gap-1.5 px-3 py-2 text-xs/5 font-medium text-zinc-800 no-underline transition-colors duration-180 ease-in-out hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zinc-800";
+import { testimonial } from "@/lib/home";
 ---
 
-<Layout editorial>
-  <div
-    class="flex min-h-dvh flex-col justify-center bg-[#fdfdfc] py-24 tracking-[-0.015em] max-sm:pt-12 max-sm:pb-16"
-  >
-    <div class="mx-auto w-full max-w-xl px-6">
-      <Mark />
-
-      <div
-        class="mt-9 grid gap-5 text-base/7 text-zinc-600 sm:text-sm/6.5 [&_a]:font-medium [&_a]:text-zinc-800 [&_a]:no-underline [&_a:hover]:text-zinc-950 [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-zinc-800 [&_p]:text-pretty"
-      >
-        <p>
-          JXD is a London software consultancy. We build serious software for
-          startups and established businesses, and we move fast.
-        </p>
-        <p>
-          We build products from idea to production, rescue struggling
-          projects, and embed senior engineers in your team.
-        </p>
-        <CaseStudies />
-        <p>
-          We ship to production from day one and demo every week. You work
-          directly with the engineer doing the work, and you own everything we
-          build.
-        </p>
-        <p>Tell us what you need. You’ll get a clear yes or no within days.</p>
-        <div
-          class="flex divide-x divide-zinc-950/8 overflow-hidden rounded-xl border border-zinc-950/12 bg-white"
-        >
-          <a class={buttonClass} href={`mailto:${site.email}`}>
-            <EnvelopeIcon className="size-3.5 shrink-0" aria-hidden="true" />
-            Email
-          </a>
-          <a
-            class={buttonClass}
-            href={site.bookingURL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <PhoneIcon className="size-3.5 shrink-0" aria-hidden="true" />
-            Book a call
-          </a>
-        </div>
-      </div>
-      <div id="writing" class="scroll-mt-12 outline-none" tabindex="-1">
-        {
-          posts.length > 0 && (
-            <ul
-              class="mt-12 grid gap-1 text-base/7 sm:text-sm/6.5"
-              role="list"
-              aria-label="Writing"
-            >
-              {posts.map((post) => (
-                <li class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-5">
-                  <a
-                    class="min-w-0 font-medium wrap-anywhere text-zinc-800 no-underline hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-800"
-                    href={postURL(post.id)}
-                  >
-                    {post.data.title}
-                    {post.data.draft && (
-                      <span class="font-normal text-zinc-500"> (draft)</span>
-                    )}
-                  </a>
-                  <time
-                    class="text-right whitespace-nowrap text-zinc-500 tabular-nums"
-                    datetime={post.data.publishedAt.toISOString()}
-                  >
-                    {formatDate(post.data.publishedAt)}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </div>
-      <p class="mt-12 text-xs/5 text-zinc-500 [&_a]:text-zinc-500 [&_a]:no-underline [&_a:hover]:text-zinc-950 [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-zinc-800">
-        {site.legalName} · <a href="/privacy/">Privacy</a> · <a href="/cookies/">Cookies</a>
-      </p>
-    </div>
-  </div>
+<Layout>
+  <Hero />
+  <ServiceStrip />
+  <Quote quote={testimonial} />
+  <Proof />
+  <Process />
+  <Pricing />
+  <OpenSource />
+  <About />
+  <Faq />
+  <Contact />
 </Layout>

@@ -1,0 +1,33 @@
+---
+// A list of short items, each after a check in the page's hue (white on an ink block): what a plan
+// includes, what you get every week. `size="sm"` for small text in cards; `columns={2}` from sm.
+import Icon from "@/components/Icon.astro";
+
+type Props = {
+  items: readonly string[];
+  columns?: 1 | 2;
+  size?: "sm" | "md";
+  class?: string;
+};
+
+const { items, columns = 1, size = "md", class: className } = Astro.props;
+---
+
+<ul
+  class:list={[
+    "grid gap-x-8",
+    size === "md" ? "gap-y-4 type-body" : "gap-y-3 type-small",
+    columns === 2 && "sm:grid-cols-2",
+    className,
+  ]}
+  role="list"
+>
+  {
+    items.map((item) => (
+      <li class="flex items-start gap-3">
+        <Icon name="check" class:list={["text-hue on-ink:text-white", size === "md" ? "mt-1" : "mt-0.5"]} />
+        <span class="text-pretty">{item}</span>
+      </li>
+    ))
+  }
+</ul>

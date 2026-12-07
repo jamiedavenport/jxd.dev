@@ -1,0 +1,282 @@
+---
+// Components: every component used in five or more places, each with its description, props and
+// usage read from its own source, and a playground: the live component beside its controls.
+// Part of Open studio (/studio/).
+import Button from "@/components/Button.astro";
+import Cells from "@/components/company/Cells.astro";
+import ComponentDoc from "@/components/design/ComponentDoc.astro";
+import Playground from "@/components/design/Playground.astro";
+import EntryGrid from "@/components/EntryGrid.astro";
+import Faq from "@/components/home/Faq.astro";
+import Icon from "@/components/Icon.astro";
+import Panel from "@/components/Panel.astro";
+import Section from "@/components/Section.astro";
+import TextLink from "@/components/TextLink.astro";
+import Page from "@/layouts/Page.astro";
+import { sections, stack } from "@/lib/catalog";
+import { componentFiles, docFor } from "@/lib/component-docs";
+import { faq } from "@/lib/home";
+import { hues } from "@/lib/hues";
+import { icons, type IconName } from "@/lib/icons";
+import { drawings, type DrawingName } from "@/lib/isometric";
+import { processPage } from "@/lib/pages/company";
+import { studioPage, studioTabs } from "@/lib/pages/studio";
+import { photos } from "@/lib/photos";
+import { combinations, optionsOf, type Control } from "@/lib/playground";
+
+// The page shows the components used in five or more files. Each needs a playground below, so a
+// component that reaches five uses without one stops the build.
+const minimumUses = 5;
+const shown = componentFiles.filter((path) => path.startsWith("components/") && docFor(path).uses >= minimumUses);
+const documented = [
+  "components/Button.astro",
+  "components/TextLink.astro",
+  "components/Icon.astro",
+  "components/Section.astro",
+  "components/company/Cells.astro",
+  "components/EntryGrid.astro",
+  "components/Panel.astro",
+  "components/home/Faq.astro",
+];
+const missing = shown.filter((path) => !documented.includes(path));
+if (missing.length > 0) {
+  throw new Error(`/studio/components/ has no playground for ${missing.join(", ")}`);
+}
+const docs = new Set(documented.filter((path) => shown.includes(path)));
+const has = (path: string) => docs.has(`components/${path}.astro`);
+
+// Interactive states, held still: hover fills at 85%, focus draws the outline and a press scales down.
+const focus = "outline-2! outline-offset-2!";
+const buttonStates: Record<string, { ink: string; paper: string }> = {
+  rest: { ink: "", paper: "" },
+  hover: { ink: "bg-ink/85!", paper: "bg-paper/85!" },
+  focus: { ink: `${focus} outline-ink!`, paper: `${focus} outline-white!` },
+  pressed: { ink: "scale-97!", paper: "scale-97!" },
+};
+const linkStates: Record<string, { ink: string; paper: string }> = {
+  rest: { ink: "", paper: "" },
+  hover: { ink: "opacity-70!", paper: "opacity-70!" },
+  focus: { ink: `${focus} outline-ink!`, paper: `${focus} outline-white!` },
+};
+const states = (names: string[]) => names.map((name) => ({ label: name[0]?.toUpperCase() + name.slice(1), value: name }));
+
+const button = [
+  { kind: "case", name: "variant", label: "Variant", options: optionsOf(["ink", "paper"]) },
+  { kind: "case", name: "size", label: "Size", options: optionsOf(["md", "sm"]) },
+  { kind: "case", name: "icon", label: "Icon", options: optionsOf(["arrowRight", "calendar", "mail"]) },
+  { kind: "case", name: "state", label: "State", options: states(Object.keys(buttonStates)) },
+  { kind: "text", name: "label", label: "Label", value: "Book a call", target: "a > span:first-child" },
+] satisfies Control[];
+
+const textLink = [
+  { kind: "case", name: "tone", label: "Tone", options: optionsOf(["ink", "paper"]) },
+  { kind: "case", name: "size", label: "Size", options: optionsOf(["md", "sm"]) },
+  { kind: "case", name: "state", label: "State", options: states(Object.keys(linkStates)) },
+  { kind: "text", name: "label", label: "Label", value: "See pricing", target: "a" },
+] satisfies Control[];
+
+const iconNames = Object.keys(icons) as IconName[];
+const icon = [
+  { kind: "case", name: "name", label: "Name", options: optionsOf(iconNames) },
+  { kind: "case", name: "size", label: "Size", options: optionsOf([16, 24, 14]) },
+] satisfies Control[];
+
+const section = [
+  { kind: "case", name: "link", label: "Link", options: optionsOf(["none", "beside"]) },
+  { kind: "text", name: "lead", label: "Lead", value: "What we build.", target: "h2", template: "{lead} {rest}" },
+  { kind: "text", name: "rest", label: "Rest", value: "Products and the teams behind them.", target: "h2", template: "{lead} {rest}" },
+] satisfies Control[];
+
+const cells = [
+  { kind: "case", name: "marker", label: "Marker", options: optionsOf(["none", "dot", "number"]) },
+  {
+    kind: "class",
+    name: "columns",
+    label: "Columns",
+    value: "3",
+    target: "[data-case] > ul, [data-case] > ol",
+    options: [
+      { label: "2", value: "2", classes: "sm:grid-cols-2" },
+      { label: "3", value: "3", classes: "md:grid-cols-3" },
+      { label: "4", value: "4", classes: "sm:grid-cols-2 lg:grid-cols-4" },
+    ],
+  },
+  { kind: "count", name: "items", label: "Items", options: [2, 3, 4, 5], value: 3, target: "li" },
+] satisfies Control[];
+
+const entryGrid = [
+  {
+    kind: "class",
+    name: "columns",
+    label: "Columns",
+    value: "3",
+    target: "ul",
+    options: [
+      { label: "2", value: "2", classes: "sm:grid-cols-2" },
+      { label: "3", value: "3", classes: "sm:grid-cols-2 lg:grid-cols-3" },
+      { label: "4", value: "4", classes: "sm:grid-cols-2 lg:grid-cols-4" },
+    ],
+  },
+  { kind: "count", name: "cards", label: "Cards", options: [1, 2, 3, 4, 6], value: 3, target: "ul > li" },
+  { kind: "text", name: "cta", label: "Call to action", value: "Learn more", target: "a > div > span:last-child" },
+] satisfies Control[];
+
+const drawingNames = Object.keys(drawings) as DrawingName[];
+const panel = [
+  { kind: "case", name: "drawing", label: "Drawing", options: optionsOf(drawingNames) },
+  { kind: "case", name: "variant", label: "Variant", options: optionsOf(["riso", "collage"]) },
+  { kind: "attr", name: "hue", label: "Hue", attribute: "data-hue", value: "red", options: optionsOf(hues) },
+] satisfies Control[];
+
+const faqControls = [
+  { kind: "text", name: "lead", label: "Lead", value: faq.lead, target: "h2", template: "{lead} {rest}" },
+  { kind: "text", name: "rest", label: "Rest", value: faq.rest, target: "h2", template: "{lead} {rest}" },
+  { kind: "count", name: "questions", label: "Questions", options: [2, 4, 6], value: 4, target: "ul > li" },
+] satisfies Control[];
+---
+
+<Page section="studio" page={studioPage("components")} tabs={studioTabs("components")} contact={false}>
+  {
+    has("Button") && (
+      <ComponentDoc path="components/Button.astro">
+        <Playground name="Button" controls={button}>
+          {combinations(button).map(({ key, values, first }) => {
+            const variant = values.variant === "paper" ? "paper" : "ink";
+            const size = values.size === "sm" ? "sm" : "md";
+            const state = buttonStates[values.state ?? "rest"]?.[variant] ?? "";
+            const example = (
+              <Button href="#c-button" tabindex="-1" variant={variant} size={size} icon={values.icon as IconName} class={state}>
+                Book a call
+              </Button>
+            );
+            return (
+              <div data-case={key} hidden={!first}>
+                {variant === "paper" ? <div class="riso p-6">{example}</div> : example}
+              </div>
+            );
+          })}
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+
+  {
+    has("TextLink") && (
+      <ComponentDoc path="components/TextLink.astro">
+        <Playground name="TextLink" controls={textLink}>
+          {combinations(textLink).map(({ key, values, first }) => {
+            const tone = values.tone === "paper" ? "paper" : "ink";
+            const state = linkStates[values.state ?? "rest"]?.[tone] ?? "";
+            const example = (
+              <TextLink href="#c-textlink" tabindex="-1" tone={tone} size={values.size === "sm" ? "sm" : "md"} class={state}>
+                See pricing
+              </TextLink>
+            );
+            return (
+              <div data-case={key} hidden={!first}>
+                {tone === "paper" ? <div class="riso p-6">{example}</div> : example}
+              </div>
+            );
+          })}
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+
+  {
+    has("Icon") && (
+      <ComponentDoc path="components/Icon.astro">
+        <Playground name="Icon" controls={icon}>
+          {combinations(icon).map(({ key, values, first }) => (
+            <div data-case={key} hidden={!first}>
+              <Icon name={values.name as IconName} size={Number(values.size)} />
+            </div>
+          ))}
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+
+  {
+    has("Section") && (
+      <ComponentDoc path="components/Section.astro">
+        <Playground name="Section" controls={section} align="start">
+          {combinations(section).map(({ key, values, first }) => (
+            <div data-case={key} hidden={!first}>
+              <Section
+                class="py-0! sm:py-0!"
+                titleId={`section-example-${values.link}`}
+                lead="What we build."
+                rest="Products and the teams behind them."
+                link={values.link === "beside" ? { href: sections.services.href, label: "All services" } : undefined}
+              >
+                <p class="type-body text-muted">The section's content goes here, under its heading.</p>
+              </Section>
+            </div>
+          ))}
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+
+  {
+    has("company/Cells") && (
+      <ComponentDoc path="components/company/Cells.astro">
+        <Playground name="Cells" controls={cells} align="start">
+          {combinations(cells).map(({ key, values, first }) => (
+            <div data-case={key} hidden={!first}>
+              <Cells
+                items={processPage.principles.items}
+                marker={values.marker === "dot" || values.marker === "number" ? values.marker : undefined}
+              />
+            </div>
+          ))}
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+
+  {
+    has("EntryGrid") && (
+      <ComponentDoc path="components/EntryGrid.astro">
+        <Playground name="EntryGrid" controls={entryGrid} align="start">
+          <EntryGrid entries={stack.slice(0, 6)} cta="Learn more" />
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+
+  {
+    has("Panel") && (
+      <ComponentDoc path="components/Panel.astro">
+        <Playground name="Panel" controls={panel} align="start">
+          {combinations(panel).map(({ key, values, first }) => (
+            <div data-case={key} hidden={!first} class="w-full max-w-xl">
+              {values.variant === "collage" ? (
+                <Panel
+                  drawing={values.drawing as DrawingName}
+                  variant="collage"
+                  photo={photos.components}
+                  sizes="(min-width: 640px) 576px, calc(100vw - 96px)"
+                  class="aspect-panel"
+                />
+              ) : (
+                <Panel drawing={values.drawing as DrawingName} class="aspect-panel" />
+              )}
+            </div>
+          ))}
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+
+  {
+    has("home/Faq") && (
+      <ComponentDoc path="components/home/Faq.astro">
+        <Playground name="Faq" controls={faqControls} align="start">
+          <Faq />
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+</Page>

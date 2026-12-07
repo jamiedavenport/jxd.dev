@@ -1,0 +1,370 @@
+---
+// Icons: the site's icon set, the rules every icon follows, and the icons drawn for JXD where Lucide
+// has nothing that fits, each on a keyline grid. Part of Open studio (/studio/).
+import "@/styles/design.css";
+import Icon from "@/components/Icon.astro";
+import ScrollRegion from "@/components/ScrollRegion.astro";
+import Page from "@/layouts/Page.astro";
+import { studioPage, studioTabs } from "@/lib/pages/studio";
+import { audiences, locations } from "@/lib/catalog";
+import { customIconData, type CustomIconName } from "@/lib/custom-icons";
+import { differences, guidelines, iconUses, usage } from "@/lib/icon-docs";
+import { icons, type IconName } from "@/lib/icons";
+
+
+const isIcon = (name: string): name is IconName => name in icons;
+const isCustom = (name: string): name is CustomIconName => name in customIconData;
+const allIcons = Object.keys(icons).filter(isIcon).toSorted();
+const customNames = Object.keys(customIconData).filter(isCustom);
+
+// Where each custom icon is used, from the catalog entries that name it.
+const usedFor = (name: string) =>
+  [...audiences, ...locations].filter((item) => item.icon === name).map((item) => item.name);
+
+const sections = {
+  rules: { id: "rules", label: "Rules" },
+  drawn: { id: "drawn", label: "Drawn for JXD" },
+  check: { id: "check", label: "Visual check" },
+  set: { id: "set", label: "Full set" },
+};
+const definitionRow = "grid gap-x-10 gap-y-1 md:grid-cols-[16rem_minmax(0,1fr)]";
+
+// Keyline grid lines every 1 unit, with the 2px padding marked.
+const gridLines = Array.from({ length: 25 }, (_, i) => i);
+const shown = 192;
+---
+
+<Page section="studio" page={studioPage("icons")} tabs={studioTabs("icons")} contact={false}>
+
+  <!-- Rules ------------------------------------------------------------------------------------ -->
+  <section class="section-y" aria-labelledby={sections.rules.id}>
+    <h2 id={sections.rules.id} class="ds-h2">Rules</h2>
+    <p class="ds-lede">
+      Our icons are Lucide's, so the icons we draw follow Lucide's own design guide. Lucide's rules first, then
+      where we differ, then how to use icons on the site.
+    </p>
+
+    <h3 class="ds-h3">Lucide's guidelines</h3>
+    <p class="ds-lede">
+      From the{" "}
+      <a href="https://lucide.dev/guide/design/icon-design-guide" class="font-medium text-ink underline decoration-line underline-offset-4 focus-ring link-fade">icon design guide</a>{" "}
+      and{" "}
+      <a href="https://lucide.dev/contribute/icons/specification" class="font-medium text-ink underline decoration-line underline-offset-4 focus-ring link-fade">specification</a>.
+    </p>
+    <dl class="mt-6 grid gap-y-6">
+      {
+        guidelines.map((rule) => (
+          <div class={definitionRow}>
+            <dt class="font-medium">{rule.name}</dt>
+            <dd class="type-body text-muted">{rule.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <h3 class="ds-h3">Where we differ</h3>
+    <dl class="mt-6 grid gap-y-6">
+      {
+        differences.map((rule) => (
+          <div class={definitionRow}>
+            <dt class="font-medium">{rule.name}</dt>
+            <dd class="type-body text-muted">{rule.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <h3 class="ds-h3">Using icons</h3>
+    <dl class="mt-6 grid gap-y-6">
+      {
+        usage.map((rule) => (
+          <div class={definitionRow}>
+            <dt class="font-medium">{rule.name}</dt>
+            <dd class="type-body text-muted">{rule.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <!-- Drawn for JXD ---------------------------------------------------------------------------- -->
+  <section class="section-y" aria-labelledby={sections.drawn.id}>
+    <h2 id={sections.drawn.id} class="ds-h2">Drawn for JXD</h2>
+    <p class="ds-lede">
+      Lucide has no city landmarks and nothing that shows stages of growth, so these are drawn to Lucide's guidelines.
+      The grid shows 1-unit cells. Paths stay inside the red square (2 to 22), which keeps strokes 1px from the edge.
+    </p>
+
+    <ul class="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4" role="list">
+      {
+        customNames.map((name) => (
+          <li class="min-w-0">
+            <div class="relative aspect-square w-full max-w-48" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="absolute inset-0 size-full" fill="none">
+                {gridLines.map((n) => (
+                  <>
+                    <line x1={n} y1="0" x2={n} y2="24" class="ic-grid" />
+                    <line x1="0" y1={n} x2="24" y2={n} class="ic-grid" />
+                  </>
+                ))}
+                <rect x="2" y="2" width="20" height="20" class="ic-pad" />
+              </svg>
+              <Icon name={name} size={shown} class="absolute inset-0 size-full" />
+            </div>
+            <div class="mt-6 flex items-end gap-4" aria-hidden="true">
+              <Icon name={name} />
+              <Icon name={name} size={20} />
+              <Icon name={name} size={24} />
+            </div>
+            <p class="mt-4 font-medium">{customIconData[name].name}</p>
+            <p class="ds-meta mt-1">
+              {name} · {usedFor(name).join(", ") || `${iconUses(name)} uses`}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3 class="ds-h3">In context</h3>
+    <div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
+      <ul class="flex flex-wrap gap-x-10 gap-y-6 bg-ink/3 p-8" role="list">
+        {
+          audiences.map((item) => (
+            <li>
+              <Icon name={item.icon} class="mb-3 block" />
+              <span class="type-small font-medium">{item.name}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="flex flex-wrap gap-x-10 gap-y-6 bg-ink/3 p-8" role="list">
+        {
+          locations.map((item) => (
+            <li>
+              <Icon name={item.icon} class="mb-3 block" />
+              <span class="type-small font-medium">{item.name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Visual check ----------------------------------------------------------------------------- -->
+  <section class="section-y" aria-labelledby={sections.check.id}>
+    <h2 id={sections.check.id} class="ds-h2">Visual check</h2>
+    <p class="ds-lede">
+      Every icon drawn at 16px in this browser and measured. Ink is the total coverage in pixels; drawn icons pass
+      when they are within 15% of the range of Lucide icons at least 12px each way, following Lucide's rule that
+      icons are not substantially heavier or lighter. Sharpness is the share of inked pixels that are
+      solid rather than grey. Each icon is shown enlarged at 1x and 2x so you can see the pixels.
+    </p>
+    <ScrollRegion class="mt-8" aria-label="Visual check results">
+      <table class="w-full min-w-2xl text-left type-small">
+        <thead>
+          <tr class="border-b border-line">
+            <th scope="col" class="py-3 pr-6 type-label text-muted">Icon</th>
+            <th scope="col" class="py-3 pr-6 type-label text-muted">1x</th>
+            <th scope="col" class="py-3 pr-6 type-label text-muted">2x</th>
+            <th scope="col" class="py-3 pr-6 type-label text-muted">Ink</th>
+            <th scope="col" class="py-3 pr-6 type-label text-muted">Size</th>
+            <th scope="col" class="py-3 pr-6 type-label text-muted">Sharpness</th>
+            <th scope="col" class="py-3 type-label text-muted">Result</th>
+          </tr>
+        </thead>
+        <tbody class="ic-check" data-lucide-range="">
+          {
+            allIcons.map((name) => (
+              <tr class="border-b border-line" data-icon={name} data-custom={isCustom(name) ? "" : undefined}>
+                <th scope="row" class="py-3 pr-6 font-medium">
+                  {name}
+                  <span class="hidden" data-source>
+                    <Icon name={name} />
+                  </span>
+                </th>
+                <td class="py-3 pr-6"><canvas width="64" height="64" class="size-16" data-zoom="1" aria-hidden="true" /></td>
+                <td class="py-3 pr-6"><canvas width="64" height="64" class="size-16" data-zoom="2" aria-hidden="true" /></td>
+                <td class="py-3 pr-6 tabular-nums" data-ink>…</td>
+                <td class="py-3 pr-6 tabular-nums" data-size>…</td>
+                <td class="py-3 pr-6 tabular-nums" data-sharp>…</td>
+                <td class="py-3 text-muted" data-result>{isCustom(name) ? "…" : "Lucide"}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </ScrollRegion>
+  </section>
+
+  <!-- Full set --------------------------------------------------------------------------------- -->
+  <section class="section-y" aria-labelledby={sections.set.id}>
+    <h2 id={sections.set.id} class="ds-h2">Full set</h2>
+    <p class="ds-lede">
+      {allIcons.length} icons at 16px and 24px, with how often each is named in the code. Drawn icons are marked.
+    </p>
+    <ul class="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:grid-cols-6" role="list">
+      {
+        allIcons.map((name) => (
+          <li class="min-w-0">
+            <div class="flex items-center gap-4" aria-hidden="true">
+              <Icon name={name} />
+              <Icon name={name} size={24} />
+            </div>
+            <p class="mt-3 type-small font-medium break-words">{name}</p>
+            <p class="ds-meta">
+              {isCustom(name) ? "Drawn for JXD · " : ""}
+              {iconUses(name)} {iconUses(name) === 1 ? "use" : "uses"}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Page>
+
+<script>
+  // Draws each icon at 16px (and 32px for 2x), then measures ink, size and sharpness. Drawn icons are
+  // compared with the range of Lucide icons at least 12px wide, so the check keeps working as icons change.
+  type Measure = { ink: number; width: number; height: number; sharp: number };
+
+  async function render(svg: SVGSVGElement, size: number) {
+    const clone = svg.cloneNode(true);
+    if (!(clone instanceof SVGSVGElement)) {
+      throw new TypeError("cloning an icon did not give an svg");
+    }
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("color", "#1b1a17");
+    clone.setAttribute("width", String(size));
+    clone.setAttribute("height", String(size));
+    const image = new Image();
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(clone.outerHTML)}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext("2d");
+    context?.drawImage(image, 0, 0);
+    return canvas;
+  }
+
+  function measure(canvas: HTMLCanvasElement): Measure {
+    const size = canvas.width;
+    const data = canvas.getContext("2d")?.getImageData(0, 0, size, size).data ?? new Uint8ClampedArray();
+    let ink = 0;
+    let inked = 0;
+    let solid = 0;
+    let [minX, minY, maxX, maxY] = [size, size, -1, -1];
+    for (let i = 0; i < size * size; i++) {
+      const alpha = (data[i * 4 + 3] ?? 0) / 255;
+      ink += alpha;
+      if (alpha > 0.04) {
+        inked += 1;
+        if (alpha >= 0.75) {
+          solid += 1;
+        }
+        const [x, y] = [i % size, Math.floor(i / size)];
+        [minX, minY, maxX, maxY] = [Math.min(minX, x), Math.min(minY, y), Math.max(maxX, x), Math.max(maxY, y)];
+      }
+    }
+    return { ink, width: maxX - minX + 1, height: maxY - minY + 1, sharp: inked ? solid / inked : 0 };
+  }
+
+  function setText(row: Element, selector: string, text: string) {
+    const cell = row.querySelector(selector);
+    if (cell) {
+      cell.textContent = text;
+    }
+  }
+
+  function zoom(target: HTMLCanvasElement, source: HTMLCanvasElement) {
+    const context = target.getContext("2d");
+    if (context) {
+      context.imageSmoothingEnabled = false;
+      context.drawImage(source, 0, 0, target.width, target.height);
+    }
+  }
+
+  async function check() {
+    const rows = [...document.querySelectorAll<HTMLTableRowElement>(".ic-check tr")];
+    const rendered = await Promise.all(
+      rows.map(async (row) => {
+        const svg = row.querySelector<SVGSVGElement>("[data-source] svg");
+        return svg ? ([row, await render(svg, 16), await render(svg, 32)] as const) : undefined;
+      }),
+    );
+    const results = new Map<HTMLTableRowElement, Measure>();
+    for (const entry of rendered) {
+      if (!entry) {
+        continue;
+      }
+      const [row, one, two] = entry;
+      const result = measure(one);
+      results.set(row, result);
+      const zoomOne = row.querySelector<HTMLCanvasElement>('[data-zoom="1"]');
+      const zoomTwo = row.querySelector<HTMLCanvasElement>('[data-zoom="2"]');
+      if (zoomOne) {
+        zoom(zoomOne, one);
+      }
+      if (zoomTwo) {
+        zoom(zoomTwo, two);
+      }
+      setText(row, "[data-ink]", result.ink.toFixed(1));
+      setText(row, "[data-size]", `${result.width} × ${result.height}`);
+      setText(row, "[data-sharp]", `${Math.round(result.sharp * 100)}%`);
+    }
+    // Lucide's rule: not substantially heavier or lighter than comparable icons. Compare with Lucide icons
+    // at least 12px both ways, and allow 15% either side of their range.
+    const lucide = [...results]
+      .filter(([row, r]) => !row.hasAttribute("data-custom") && r.width >= 12 && r.height >= 12)
+      .map(([, r]) => r.ink);
+    const [low, high] = [Math.min(...lucide), Math.max(...lucide)];
+    const range = `${low.toFixed(0)} to ${high.toFixed(0)}`;
+    for (const [row, result] of results) {
+      if (!row.hasAttribute("data-custom")) {
+        continue;
+      }
+      const cell = row.querySelector<HTMLElement>("[data-result]");
+      if (!cell) {
+        continue;
+      }
+      const over = result.ink / high - 1;
+      const under = 1 - result.ink / low;
+      const pass = over <= 0.15 && under <= 0.15;
+      cell.textContent = !pass
+        ? `${over > 0 ? "Heavier" : "Lighter"} than Lucide (${range})`
+        : over > 0
+          ? `Pass: ${Math.round(over * 100)}% over Lucide's heaviest`
+          : `Pass: within Lucide (${range})`;
+      cell.classList.toggle("text-ink", pass);
+      cell.classList.toggle("text-brand-ink", !pass);
+      // Read by tests/icons.spec.ts.
+      row.dataset.ink = result.ink.toFixed(2);
+      row.dataset.pass = String(pass);
+    }
+    const body = document.querySelector<HTMLElement>(".ic-check");
+    if (body) {
+      body.dataset.lucideRange = `${low.toFixed(2)} ${high.toFixed(2)}`;
+      body.dataset.checked = "";
+    }
+  }
+
+  // A failed check is written onto the table, so tests/icons.spec.ts reports it instead of timing out.
+  check().catch((error: unknown) => {
+    const body = document.querySelector<HTMLElement>(".ic-check");
+    if (body) {
+      body.dataset.checked = `failed: ${String(error)}`;
+    }
+  });
+</script>
+
+<style>
+  .ic-grid {
+    stroke: var(--color-line);
+    stroke-width: 0.04;
+  }
+  .ic-pad {
+    fill: none;
+    stroke: var(--color-brand);
+    stroke-width: 0.06;
+    stroke-dasharray: 0.3 0.3;
+  }
+</style>

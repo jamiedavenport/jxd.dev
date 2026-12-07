@@ -1,0 +1,494 @@
+---
+// The site header: the logo, a dropdown menu for each section and the call to action. On phones the
+// menus move into a full-screen dialog.
+import Button from "@/components/Button.astro";
+import Icon from "@/components/Icon.astro";
+import Logo from "@/components/Logo.astro";
+import SwatchLink from "@/components/SwatchLink.astro";
+import TextLink from "@/components/TextLink.astro";
+import { menus, phoneLinks } from "@/lib/catalog";
+import { site } from "@/lib/site";
+---
+
+<header class="relative z-30 border-b border-line bg-paper" data-site-header>
+  <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 sm:px-10">
+    <Logo data-menu-dismiss />
+
+    <nav aria-label="Main" class="hidden items-center gap-1 type-small lg:flex">
+      <ul class="flex items-center" role="list">
+        {
+          menus.map((menu, i) =>
+            menu.items ? (
+            <li>
+              <button
+                type="button"
+                class="flex min-h-10 items-center gap-1 px-3 focus-ring link-fade"
+                aria-expanded="false"
+                aria-controls={`menu-${i}`}
+                data-menu-trigger
+              >
+                {menu.label}
+                <Icon
+                  name="chevronDown"
+                  size={14}
+                  class="transition-transform duration-150 ease-out in-aria-expanded:rotate-180 motion-reduce:transition-none"
+                />
+              </button>
+            </li>
+            ) : (
+              <li>
+                <a href={menu.href} class="flex min-h-10 items-center px-3 focus-ring link-fade" data-menu-dismiss>
+                  {menu.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+      <Button href={site.bookingURL} size="sm" class="ml-2" data-menu-dismiss>Book a call</Button>
+    </nav>
+
+    <div class="flex items-center gap-2 lg:hidden">
+      <Button href={site.bookingURL} size="sm">Book a call</Button>
+      <button
+        type="button"
+        class="flex size-11 items-center justify-center focus-ring"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        data-mobile-open
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <!-- One dropdown shell holds every menu, so switching menus can ease its height and slide the content.
+       tabindex="-1" keeps focus in the header when blank space in the dropdown is clicked, so it stays open. -->
+  <div
+    class="menu-shell absolute inset-x-0 top-full -mt-px hidden overflow-hidden border-y border-line bg-paper outline-none lg:block"
+    tabindex="-1"
+    data-menu-shell
+    hidden
+  >
+    {
+      menus.map((menu, i) => menu.items && (
+        <div id={`menu-${i}`} class="menu-panel" data-menu-panel hidden>
+          <div class="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_minmax(0,3fr)] gap-10 px-6 py-12 sm:px-10">
+            <div>
+              <p class="type-label text-muted">{menu.label}</p>
+              {/* Left out when an item already links to the menu's page, as Open source tools does in Resources. */}
+              {!menu.items.some((item) => item.href === menu.href) && (
+                <TextLink href={menu.href} size="sm" class="mt-3">
+                  View all
+                  <span class="sr-only"> {menu.label.toLowerCase()}</span>
+                </TextLink>
+              )}
+            </div>
+            <ul class="grid grid-cols-3 gap-x-6 gap-y-2" role="list">
+              {menu.items.map((item) => (
+                <li>
+                  <SwatchLink href={item.href} hue={item.hue} title={item.label}>
+                    <Icon name={item.icon} slot="meta" />
+                    {/* off-scale: a fixed 176px width wraps every description the same at every desktop width, so each is exactly two lines (tests/menu-copy.spec.ts). */}
+                    <span class="block max-w-44" data-menu-description>{item.description}</span>
+                  </SwatchLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <dialog
+    class="mobile-menu m-0 h-dvh max-h-none w-full max-w-none bg-paper p-0 text-ink backdrop:bg-ink/30 lg:hidden"
+    aria-label="Menu"
+    data-mobile-menu
+  >
+    <div class="flex h-20 items-center justify-between px-6 sm:px-10">
+      <Logo />
+      <button
+        type="button"
+        class="flex size-11 items-center justify-center focus-ring"
+        aria-label="Close menu"
+        data-mobile-close
+      >
+        <Icon name="close" size={20} />
+      </button>
+    </div>
+    <nav aria-label="Mobile" class="px-6 pb-16 sm:px-10">
+      {
+        menus.map((menu) => menu.items && (
+          <div class="py-6">
+            <a
+              href={menu.href}
+              class="inline-flex min-h-10 items-center type-label text-muted focus-ring link-fade"
+            >
+              {menu.label}
+            </a>
+            <ul class="mt-1" role="list">
+              {menu.items.map((item) => (
+                <li>
+                  <a href={item.href} class="flex min-h-11 items-center gap-3 type-item focus-ring link-fade">
+                    <Icon name={item.icon} />
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <ul class="py-6" role="list">
+        {
+          [...menus.filter((menu) => !menu.items), ...phoneLinks].map((link) => (
+            <li>
+              <a href={link.href} class="flex min-h-11 items-center type-item focus-ring link-fade">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </dialog>
+</header>
+
+<style>
+  .menu-shell[hidden],
+  .menu-panel[hidden] {
+    display: none;
+  }
+  /* The outgoing menu sits on top of the incoming one while it slides away. */
+  .menu-panel[data-leaving] {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+  }
+  .mobile-menu[open] {
+    animation: menu-in var(--duration-enter) var(--ease-out-soft);
+    overscroll-behavior: contain;
+  }
+  /* The page behind the open phone menu stays put. */
+  :global(html:has(.mobile-menu[open])) {
+    overflow: hidden;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes menu-in {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+
+  function focusables(panel: HTMLElement | null) {
+    return panel ? [...panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")] : [];
+  }
+
+  function panelFor(trigger: HTMLButtonElement) {
+    return document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+  }
+
+  if (header) {
+    const triggers = [...header.querySelectorAll<HTMLButtonElement>("[data-menu-trigger]")];
+    const panels = triggers.map(panelFor);
+    const shell = header.querySelector<HTMLElement>("[data-menu-shell]");
+    const hoverable = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // The shared easing curve and durations from global.css: menus open over --duration-enter and
+    // fade out over --duration-fast.
+    const root = getComputedStyle(document.documentElement);
+    const ease = root.getPropertyValue("--ease-out-soft").trim();
+    // In milliseconds. The production CSS minifier rewrites 150ms as .15s, so read the unit too.
+    const duration = (name: string, fallback: number) => {
+      const value = root.getPropertyValue(name).trim();
+      const number = Number.parseFloat(value);
+      if (Number.isNaN(number)) {
+        return fallback;
+      }
+      return value.endsWith("ms") ? number : number * 1000;
+    };
+    const enter = duration("--duration-enter", 200);
+    const fast = duration("--duration-fast", 150);
+
+    let active = -1;
+    // A menu opened by hover stays open on the click that usually follows, instead of snapping shut.
+    let openedByHover = false;
+    let openTimer: number | undefined;
+    let closeTimer: number | undefined;
+
+    const settle = () => {
+      shell?.getAnimations().forEach((animation) => animation.cancel());
+      panels.forEach((panel, i) => {
+        panel?.getAnimations().forEach((animation) => animation.cancel());
+        panel?.removeAttribute("data-leaving");
+        if (panel) {
+          panel.hidden = i !== active;
+        }
+      });
+    };
+
+    const show = (index: number) => {
+      if (index === active || !shell) {
+        return;
+      }
+      const previous = active;
+      const from = shell.getBoundingClientRect().height;
+      active = index;
+      triggers.forEach((trigger, i) => trigger.setAttribute("aria-expanded", String(i === index)));
+      settle();
+
+      if (previous === -1) {
+        shell.hidden = false;
+        shell.animate(
+          [
+            { opacity: 0, transform: reduced.matches ? "none" : "translateY(-4px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: enter, easing: ease },
+        );
+        return;
+      }
+
+      const next = panels[index];
+      const leaving = panels[previous];
+      if (!next || !leaving || reduced.matches) {
+        return;
+      }
+      // Keep the outgoing menu in place above the incoming one, then ease the height between them.
+      leaving.hidden = false;
+      leaving.setAttribute("data-leaving", "");
+      const to = shell.getBoundingClientRect().height;
+      const direction = index > previous ? 1 : -1;
+      shell.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: enter, easing: ease });
+      next.animate(
+        [
+          { opacity: 0, transform: `translateX(${direction * 32}px)` },
+          { opacity: 1, transform: "none" },
+        ],
+        // Starts as the outgoing menu is nearly gone, so the two barely overlap.
+        { duration: enter, delay: 60, easing: ease, fill: "backwards" },
+      );
+      const exit = leaving.animate(
+        [
+          { opacity: 1, transform: "none" },
+          { opacity: 0, transform: `translateX(${direction * -32}px)` },
+        ],
+        { duration: fast, easing: "ease-in", fill: "forwards" },
+      );
+      exit.addEventListener("finish", () => {
+        leaving.removeAttribute("data-leaving");
+        leaving.hidden = true;
+        exit.cancel();
+      });
+    };
+
+    const hide = (fade: boolean) => {
+      if (active === -1 || !shell) {
+        return;
+      }
+      const closing = panels[active];
+      active = -1;
+      openedByHover = false;
+      triggers.forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
+      settle();
+      if (!fade) {
+        shell.hidden = true;
+        return;
+      }
+      // Keep the closing menu on screen while the dropdown fades out. Opening a menu meanwhile
+      // cancels the fade (settle), so its finish never fires.
+      if (closing) {
+        closing.hidden = false;
+      }
+      const out = shell.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: fast,
+        easing: "ease-out",
+        fill: "forwards",
+      });
+      out.addEventListener("finish", () => {
+        shell.hidden = true;
+        if (closing) {
+          closing.hidden = true;
+        }
+        out.cancel();
+      });
+    };
+
+    const clearTimers = () => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(closeTimer);
+    };
+    const isMouse = (event: PointerEvent) => event.pointerType === "mouse" && hoverable.matches;
+
+    triggers.forEach((trigger, i) => {
+      // Hover opens after a short pause, so passing over the bar does not flash menus. Once a menu is
+      // open, moving to another trigger switches almost at once.
+      trigger.addEventListener("pointerenter", (event) => {
+        if (!isMouse(event)) {
+          return;
+        }
+        clearTimers();
+        openTimer = window.setTimeout(
+          () => {
+            openedByHover = active === -1 || openedByHover;
+            show(i);
+          },
+          active === -1 ? 100 : 60,
+        );
+      });
+      trigger.addEventListener("pointerleave", () => {
+        window.clearTimeout(openTimer);
+      });
+      trigger.addEventListener("click", () => {
+        clearTimers();
+        if (active === i) {
+          if (openedByHover) {
+            openedByHover = false;
+            return;
+          }
+          hide(false);
+          return;
+        }
+        openedByHover = false;
+        show(i);
+      });
+    });
+
+    // The dropdown comes after the bar in the page, so steer Tab: from an open trigger into its menu,
+    // back out to the trigger with Shift+Tab, and on to the next item in the bar after the last link.
+    // After the last menu, the next item is the bar's Book a call button.
+    const nextInBar = (i: number) =>
+      triggers[i + 1] ?? header.querySelector<HTMLElement>("nav [data-menu-dismiss]");
+    triggers.forEach((trigger, i) => {
+      trigger.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab" || active !== i) {
+          return;
+        }
+        const first = focusables(panels[i] ?? null)[0];
+        if (!event.shiftKey && first) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey) {
+          // Moving back past an open menu's trigger leaves the menu, so close it.
+          hide(false);
+        }
+      });
+      panels[i]?.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab") {
+          return;
+        }
+        const items = focusables(panels[i] ?? null);
+        if (event.shiftKey && document.activeElement === items[0]) {
+          event.preventDefault();
+          trigger.focus();
+        } else if (!event.shiftKey && document.activeElement === items.at(-1)) {
+          event.preventDefault();
+          hide(false);
+          nextInBar(i)?.focus();
+        }
+      });
+    });
+
+    // Leaving the header and its dropdown, or hovering anything in the bar that is not a menu, closes
+    // the open menu after a short grace period.
+    const scheduleClose = (delay: number) => {
+      clearTimers();
+      if (active !== -1) {
+        closeTimer = window.setTimeout(() => hide(true), delay);
+      }
+    };
+    header.addEventListener("pointerleave", (event) => {
+      if (isMouse(event)) {
+        scheduleClose(200);
+      }
+    });
+    header.addEventListener("pointerenter", () => {
+      window.clearTimeout(closeTimer);
+    });
+    header.querySelectorAll<HTMLElement>("[data-menu-dismiss]").forEach((element) => {
+      element.addEventListener("pointerenter", (event) => {
+        if (isMouse(event)) {
+          scheduleClose(150);
+        }
+      });
+    });
+    shell?.addEventListener("pointerenter", () => {
+      window.clearTimeout(closeTimer);
+    });
+
+    // Close on Escape, returning focus to the trigger when it was in the header, and on any click
+    // outside the header.
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || active === -1) {
+        return;
+      }
+      const trigger = triggers[active];
+      const focusInHeader = header.contains(document.activeElement);
+      hide(false);
+      if (focusInHeader) {
+        trigger?.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Node && header.contains(event.target))) {
+        hide(false);
+      }
+    });
+    // Close when focus moves out of the header, so keyboard users never leave a menu open behind them.
+    header.addEventListener("focusout", (event) => {
+      if (!(event.relatedTarget instanceof Node && header.contains(event.relatedTarget))) {
+        hide(false);
+      }
+    });
+
+    const dialog = header.querySelector<HTMLDialogElement>("[data-mobile-menu]");
+    const opener = header.querySelector<HTMLButtonElement>("[data-mobile-open]");
+    // Closing returns focus to the opener, except after following a link: focusing the opener then
+    // would scroll the page back up past an in-page target such as /pricing/#compare.
+    let returnFocus = true;
+    opener?.addEventListener("click", () => {
+      returnFocus = true;
+      dialog?.showModal();
+    });
+    header.querySelector("[data-mobile-close]")?.addEventListener("click", () => {
+      dialog?.close();
+    });
+    dialog?.addEventListener("close", () => {
+      if (returnFocus) {
+        opener?.focus();
+      }
+    });
+    // Following an in-page link from the menu should close it.
+    dialog?.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        returnFocus = false;
+        dialog.close();
+      });
+    });
+
+    // A page restored from the back/forward cache keeps its last state: close any menu left open.
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) {
+        return;
+      }
+      clearTimers();
+      hide(false);
+      returnFocus = false;
+      dialog?.close();
+    });
+  }
+</script>

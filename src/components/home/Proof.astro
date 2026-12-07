@@ -1,0 +1,49 @@
+---
+// Headline numbers on colour panels in the page's hue, each with what it means. Defaults to the
+// homepage numbers.
+import Panel from "@/components/Panel.astro";
+import Section from "@/components/Section.astro";
+import type { Stat } from "@/lib/content-types";
+import { proof } from "@/lib/home";
+
+type Props = {
+  lead?: string;
+  rest?: string;
+  items?: readonly Stat[];
+};
+
+const { lead = proof.lead, rest = proof.rest, items = proof.items } = Astro.props;
+---
+
+<Section id="results" titleId="results-title" lead={lead} rest={rest}>
+  <ul class="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-3" role="list">
+    {
+      items.map((item) => (
+        <li>
+          <Panel class="aspect-stat">
+            <svg
+              viewBox="0 0 400 320"
+              preserveAspectRatio="none"
+              class="pointer-events-none absolute inset-0 size-full select-none"
+              aria-hidden="true"
+              fill="none"
+            >
+              <rect
+                x="12"
+                y="12"
+                width="376"
+                height="296"
+                class="panel-frame"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <p class="absolute bottom-6 left-6 type-headline text-white tabular-nums">
+              {item.value}
+            </p>
+          </Panel>
+          <p class="mt-6 type-body text-muted">{item.caption}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

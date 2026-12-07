@@ -1,0 +1,12 @@
+---
+import EntryGrid from "@/components/EntryGrid.astro";
+import Page from "@/layouts/Page.astro";
+import { stack } from "@/lib/catalog";
+import { hubs } from "@/lib/pages/hubs";
+---
+
+<Page section="stack" page={hubs.stack}>
+  <div class="section-y">
+    <EntryGrid entries={stack} headingLevel="h2" cta="How we use it" />
+  </div>
+</Page>

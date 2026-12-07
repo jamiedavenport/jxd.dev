@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import Checklist from "@/components/Checklist.astro";
+import EntryGrid from "@/components/EntryGrid.astro";
+import PlanCallout from "@/components/PlanCallout.astro";
+import Rows from "@/components/Rows.astro";
+import Section from "@/components/Section.astro";
+import Cells from "@/components/company/Cells.astro";
+import Faq from "@/components/home/Faq.astro";
+import Process from "@/components/home/Process.astro";
+import Page from "@/layouts/Page.astro";
+import { except, pathsFor, sections } from "@/lib/catalog";
+import { ownership, servicePages } from "@/lib/pages/services";
+import { serviceSchema } from "@/lib/schema";
+import { midSentence } from "@/lib/text";
+
+export const getStaticPaths = (() => pathsFor(servicePages)) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props;
+---
+
+<Page section="services" page={page} schema={[serviceSchema(page)]}>
+  <Section titleId="fit-title" lead="Who it's for." rest="And what changes for you.">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <Checklist items={page.audience} />
+      <Cells items={page.outcomes} marker="dot" />
+    </div>
+  </Section>
+
+  <Section titleId="included-title" lead="What's included." rest="Everything you need, nothing you don't.">
+    <Rows items={page.included} />
+  </Section>
+
+  <Process
+    lead="How it runs."
+    rest={`A typical ${midSentence(page.name)} engagement.`}
+    steps={page.steps}
+    aside={ownership}
+  />
+
+  <Section titleId="price-title" lead="What it costs." rest="A clear price before we start.">
+    <PlanCallout plan={page.plan} />
+  </Section>
+
+  <Faq lead="Questions." rest={`About ${midSentence(page.name)}.`} items={page.faq} />
+
+  <Section
+    titleId="others-title"
+    lead="Other services."
+    rest="Most projects use more than one."
+    link={{ href: sections.services.href, label: "All services" }}
+  >
+    <EntryGrid entries={except(servicePages, page.slug)} cta="Learn more" />
+  </Section>
+</Page>

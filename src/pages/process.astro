@@ -1,0 +1,49 @@
+---
+import Checklist from "@/components/Checklist.astro";
+import Rows from "@/components/Rows.astro";
+import Section from "@/components/Section.astro";
+import Tag from "@/components/Tag.astro";
+import Cells from "@/components/company/Cells.astro";
+import Faq from "@/components/home/Faq.astro";
+import Page from "@/layouts/Page.astro";
+import { sections } from "@/lib/catalog";
+import { processPage as page } from "@/lib/pages/company";
+
+const weeks = page.weeks.items.map(({ when, output, ...step }) => ({ ...step, label: when, note: output }));
+---
+
+<Page section="process" page={page}>
+  <Section titleId="weeks-title" lead={page.weeks.lead} rest={page.weeks.rest}>
+    <Rows items={weeks} ordered />
+  </Section>
+
+  <Section
+    titleId="principles-title"
+    lead={page.principles.lead}
+    rest={page.principles.rest}
+    link={{ href: sections.pricing.href, label: "See pricing" }}
+  >
+    <Cells items={page.principles.items} />
+  </Section>
+
+  <Section titleId="weekly-title" lead={page.weekly.lead} rest={page.weekly.rest}>
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+      <Checklist items={page.weekly.items} columns={2} />
+      <div>
+        <h3 class="type-label text-muted">Tools we use together</h3>
+        <ul class="mt-4 flex flex-wrap gap-2" role="list">
+          {
+            page.weekly.tools.map((tool) => (
+              <Tag>{tool}</Tag>
+            ))
+          }
+        </ul>
+        <p class="mt-6 max-w-md type-body text-muted">
+          We work in your tools if you already have them, and set them up for you if you do not.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Faq {...page.faq} />
+</Page>

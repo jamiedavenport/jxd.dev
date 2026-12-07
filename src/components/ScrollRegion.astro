@@ -1,0 +1,13 @@
+---
+// A box that scrolls sideways on its own, for wide tables, so the page never does. It takes focus, so
+// keyboard users can scroll it. Name it with `aria-label` or `aria-labelledby`.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"div"> & ({ "aria-label": string } | { "aria-labelledby": string });
+
+const { class: className, ...attrs } = Astro.props;
+---
+
+<div {...attrs} class:list={["scroll-region", className]} role="region" tabindex="0">
+  <slot />
+</div>

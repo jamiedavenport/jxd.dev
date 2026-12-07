@@ -1,11 +1,12 @@
 import { LegalBases, Voluntary, defineConfig } from "@policystack/sdk";
+import { site } from "@/lib/site";
 
 export default defineConfig({
   company: {
-    name: "JXD",
-    legalName: "JXD Ltd",
+    name: site.name,
+    legalName: site.legalName,
     address: "London, United Kingdom",
-    contact: { email: "hello@jxd.dev" },
+    contact: { email: site.email },
   },
   effectiveDate: "2026-07-12",
   jurisdictions: ["uk", "eea"],

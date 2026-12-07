@@ -1,0 +1,38 @@
+---
+// A client quote as its own section: a square in the page's hue, the words at section heading size,
+// then who said them, with their square photo when the quote has one.
+import { Image } from "astro:assets";
+import type { Quote } from "@/lib/content-types";
+
+type Props = { quote: Quote };
+
+const { quote } = Astro.props;
+---
+
+<section class="section-y" aria-label="Client quote">
+  <figure class="grid gap-y-8">
+    <span class="block size-3 bg-hue" aria-hidden="true"></span>
+    <div>
+      <blockquote>
+        <p class="max-w-3xl type-section">“{quote.text}”</p>
+      </blockquote>
+      <figcaption class="mt-12 flex items-center gap-4 type-small">
+        {
+          quote.photo && (
+            <Image
+              src={quote.photo}
+              alt=""
+              widths={[96, 144]}
+              sizes="48px"
+              class="size-12 shrink-0 object-cover outline-1 -outline-offset-1 outline-ink/10"
+            />
+          )
+        }
+        <span>
+          <span class="block font-medium">{quote.name}</span>
+          <span class="block text-muted">{quote.role}</span>
+        </span>
+      </figcaption>
+    </div>
+  </figure>
+</section>

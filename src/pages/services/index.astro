@@ -1,0 +1,25 @@
+---
+import EntryGrid from "@/components/EntryGrid.astro";
+import Section from "@/components/Section.astro";
+import Process from "@/components/home/Process.astro";
+import Page from "@/layouts/Page.astro";
+import { services } from "@/lib/catalog";
+import { hubs } from "@/lib/pages/hubs";
+import { allServicesSchema } from "@/lib/schema";
+---
+
+<Page
+  section="services"
+  page={hubs.services}
+  schema={allServicesSchema()}
+  contact={{
+    lead: "Not sure where to start?",
+    body: "Tell us where you are and we will suggest the smallest useful first step.",
+  }}
+>
+  <Section titleId="services-list-title" lead="What we do." rest="Pick the one that fits where you are today.">
+    <EntryGrid entries={services} cta="Learn more" />
+  </Section>
+
+  <Process />
+</Page>

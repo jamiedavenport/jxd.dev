@@ -1,0 +1,23 @@
+@reference "./global.css";
+
+/* Shared styles for the design system pages (/studio/tokens/, /studio/components/ and
+   /studio/icons/). Headings and ledes use the heading and body roles in global.css. */
+.ds-h2 {
+  @apply type-section;
+}
+
+.ds-h3 {
+  @apply mt-16 type-subheading;
+}
+
+.ds-lede {
+  @apply mt-3 max-w-xl type-body text-muted;
+}
+
+.ds-h2 + .ds-lede {
+  margin-top: 1rem;
+}
+
+.ds-meta {
+  @apply type-small text-muted tabular-nums;
+}

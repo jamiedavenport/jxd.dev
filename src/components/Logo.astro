@@ -1,0 +1,14 @@
+---
+// The JXD mark and name, linking home. In the header, the phone menu and the footer.
+import type { HTMLAttributes } from "astro/types";
+import { site } from "@/lib/site";
+
+type Props = Omit<HTMLAttributes<"a">, "href">;
+
+const { class: className, ...attrs } = Astro.props;
+---
+
+<a {...attrs} href="/" class:list={["flex min-h-10 w-fit items-center gap-2 font-medium focus-ring", className]}>
+  <img src={site.mark} alt="" width="24" height="24" class="size-6" />
+  {site.name}
+</a>

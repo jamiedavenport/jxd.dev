@@ -1,0 +1,23 @@
+---
+// A grid of cards, one `<li>` each in the default slot: one column on phones, two from sm, and three
+// or four from lg. EntryGrid fills it from the catalog; use it directly for cards with extra content,
+// such as a tool's stars.
+type Props = {
+  columns?: 2 | 3 | 4;
+  class?: string;
+};
+
+const { columns = 3, class: className } = Astro.props;
+---
+
+<ul
+  class:list={[
+    "grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2",
+    columns === 3 && "lg:grid-cols-3",
+    columns === 4 && "lg:grid-cols-4",
+    className,
+  ]}
+  role="list"
+>
+  <slot />
+</ul>

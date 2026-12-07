@@ -5,10 +5,22 @@
     "perf": "warn",
     "suspicious": "warn"
   },
-  "ignorePatterns": ["dist/**", ".astro/**", ".wrangler/**"],
+  "ignorePatterns": [
+    "dist/**",
+    ".astro/**",
+    ".wrangler/**",
+    "playwright-report/**",
+    "test-results/**",
+    "dist-*/**"
+  ],
   "plugins": ["eslint", "typescript", "unicorn"],
   "rules": {
     "eslint/curly": ["error", "all"],
-    "eslint/no-underscore-dangle": "warn"
+    "eslint/no-underscore-dangle": "warn",
+    "eslint/eqeqeq": "error",
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/switch-exhaustiveness-check": "error"
   }
 }

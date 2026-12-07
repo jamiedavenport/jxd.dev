@@ -5,6 +5,11 @@ import { policyComponents } from "@/components/policy";
 import policy from "@/lib/policystack";
 ---
 
-<Legal title="Cookie policy" description="The cookies jxd.dev sets and why.">
+<Legal
+  title="Cookie policy"
+  lead="Cookie policy."
+  rest="What we set and why."
+  description="The cookies jxd.dev sets and why, what each one is used for, and how you can manage or turn them off in your browser settings."
+>
   <CookiePolicy config={policy} components={policyComponents} />
 </Legal>

@@ -1,0 +1,20 @@
+---
+// A link that fades in a light riso swatch in `hue` on hover: the header menu items and the homepage's
+// other open source tools. `meta` sits above the title (an icon, a star count); the description goes
+// in the default slot.
+import type { Hue } from "@/lib/hues";
+
+type Props = {
+  href: string;
+  hue: Hue;
+  title: string;
+};
+
+const { href, hue, title } = Astro.props;
+---
+
+<a href={href} class="menu-surface block h-full p-4 focus-ring focus-visible:-outline-offset-2" data-hue={hue}>
+  {Astro.slots.has("meta") && <span class="mb-3 flex"><slot name="meta" /></span>}
+  <span class="block type-small font-medium">{title}</span>
+  <span class="mt-1 block type-small text-muted"><slot /></span>
+</a>

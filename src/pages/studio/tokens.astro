@@ -1,0 +1,181 @@
+---
+// Design tokens: every colour, type role, spacing step, breakpoint and surface the site uses, read
+// from the code at build time. Part of Open studio (/studio/), linked from the Resources menu.
+import Section from "@/components/Section.astro";
+import Swatch from "@/components/design/Swatch.astro";
+import Page from "@/layouts/Page.astro";
+import { services } from "@/lib/catalog";
+import {
+  breakpoints,
+  colours,
+  fonts,
+  hueTokens,
+  spacing,
+  typeRoleRules,
+} from "@/lib/design-tokens";
+import { faq, hero } from "@/lib/home";
+import { featuredTool } from "@/lib/pages/tools";
+import { studioPage, studioTabs } from "@/lib/pages/studio";
+import { plans } from "@/lib/plans";
+import { site } from "@/lib/site";
+
+const maxSpacingPx = Math.max(...spacing.map((step) => step.px));
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 £$%&@?!";
+
+// Each role, largest first, with what it is for and a line of real copy from where it is used.
+// type-heading is the treatment the heading roles share, not a style of its own, so it is left out.
+const roleOrder = ["display", "title", "headline", "section", "subheading", "item", "lede", "body", "small", "code", "label"];
+const roleSamples: Record<string, { use: string; text: string; classes?: string }> = {
+  display: { use: "The homepage title.", text: site.tagline },
+  title: { use: "Page titles.", text: "Design tokens. Every value we use." },
+  headline: { use: "The closing call to action and big numbers.", text: plans[0]?.price ?? "£20,000", classes: "tabular-nums" },
+  section: { use: "Section titles.", text: `${faq.lead} ${faq.rest}` },
+  subheading: { use: "Titles inside a section, and stats.", text: "Jamie Davenport" },
+  item: { use: "Card, cell, step, row and question titles.", text: services[0]?.name ?? "" },
+  lede: { use: "The paragraph under a page title.", text: hero.description },
+  body: { use: "Paragraphs, answers and descriptions.", text: faq.items[0]?.a ?? "" },
+  small: { use: "Buttons, menus, captions, tables and notes.", text: "Prices exclude VAT." },
+  code: { use: "Commands and code examples.", text: featuredTool.command },
+  label: { use: "Breadcrumbs, menu headings, tabs and small labels.", text: "Home / Open studio / Design tokens" },
+};
+const roles = roleOrder.flatMap((name) => {
+  const rule = typeRoleRules.find((role) => role.name === name);
+  const sample = roleSamples[name];
+  return rule && sample ? [{ ...rule, ...sample }] : [];
+});
+
+const hueShades = [
+  { key: "strong", variable: "--hue" },
+  { key: "pale", variable: "--hue-pale" },
+  { key: "deep", variable: "--hue-deep" },
+] as const;
+
+// Breakpoints drawn to scale as nested screens, from a 375px phone up to the 1280px container,
+// each frame as wide as its breakpoint and a little taller than the one inside it.
+const screens = [{ name: "Phone", px: 375 }, ...breakpoints].map((screen, i, all) => ({
+  ...screen,
+  width: `${(screen.px / 1440) * 100}%`,
+  height: `${40 + (60 * i) / (all.length - 1)}%`,
+}));
+---
+
+<Page section="studio" page={studioPage("tokens")} tabs={studioTabs("tokens")} contact={false}>
+  <Section id="colour" titleId="colour-title" lead="Colour." rest="Seven tokens and five inks.">
+    <ul class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4" role="list">
+      {
+        colours.map((colour) => (
+          <li class="min-w-0">
+            <Swatch name={`--color-${colour.name}`} value={colour.value} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3 class="mt-24 type-subheading">Hues</h3>
+    <p class="mt-3 max-w-xl type-body text-muted">
+      Five riso inks. Each page prints in one: the strong ink fills its panels, the pale tint is its dropdown swatch
+      and skyline wash, and the deep shade prints photo shadows.
+    </p>
+    <ul class="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3 lg:grid-cols-5" role="list">
+      {
+        hueShades.flatMap((shade) =>
+          hueTokens.map((hue) => (
+            <li class="min-w-0">
+              <Swatch name={shade.variable} value={hue[shade.key]} />
+            </li>
+          )),
+        )
+      }
+    </ul>
+  </Section>
+
+  <Section id="type" titleId="type-title" lead="Type." rest="One family, eleven roles.">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:gap-x-10">
+      <p class="text-[96px] leading-none type-heading" aria-hidden="true">Aa</p>
+      <div class="min-w-0">
+        <p class="type-item">Allo</p>
+        <p class="mt-3 max-w-3xl type-lede break-words">{alphabet}</p>
+        <p class="mt-4 type-small text-muted">
+          Axes: {fonts.axes}. ROND is fixed at 0 site-wide. Monospace only for code.
+        </p>
+      </div>
+    </div>
+
+    <h3 class="mt-24 type-subheading">Roles</h3>
+    <p class="mt-3 max-w-xl type-body text-muted">
+      Every piece of text on the site takes one of these roles, and nothing else: a bare size, leading or tracking does
+      not pass the checks. A heading of one kind is the same size on every page.
+    </p>
+    <ol class="mt-10 grid gap-y-12" role="list">
+      {
+        roles.map((role) => (
+          <li class="grid grid-cols-1 gap-x-10 gap-y-3 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:items-baseline">
+            <div class="min-w-0">
+              <p class="type-code">type-{role.name}</p>
+              <p class="mt-1 type-small text-muted">
+                {role.sizes || "Inherits its size"} · {role.uses} {role.uses === 1 ? "use" : "uses"}
+              </p>
+              <p class="mt-1 type-small text-muted">{role.use}</p>
+            </div>
+            <p class:list={["min-w-0 max-w-3xl break-words", `type-${role.name}`, role.classes]}>{role.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <Section id="spacing" titleId="spacing-title" lead="Spacing." rest="Steps of 4px.">
+    <ol class="grid gap-y-3" role="list">
+      {
+        spacing.map((step) => (
+          <li class="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-x-6">
+            <p class="type-small tabular-nums">
+              {step.step} <span class="text-muted">· {step.px}px</span>
+            </p>
+            <div class="flex items-center gap-3">
+              <span class="block h-3 shrink-0 bg-hue" style={`width: ${(step.px / maxSpacingPx) * 75}%; min-width: 2px`} />
+              <span class="shrink-0 type-small text-muted tabular-nums">{step.uses}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h3 class="mt-24 type-subheading">Breakpoints</h3>
+    <p class="mt-3 max-w-xl type-body text-muted">
+      Drawn to scale. Layouts start on a phone and add columns as the screen grows, so each breakpoint only ever adds.
+    </p>
+    <div class="relative mt-10 aspect-panel w-full sm:aspect-[8/3]" role="img" aria-label={`Breakpoints: ${breakpoints.map((bp) => `${bp.name} from ${bp.px}px`).join(", ")}`}>
+      {
+        screens.map((screen) => (
+          <div
+            class="absolute bottom-0 left-0 bg-hue/10 ring-1 ring-hue ring-inset"
+            style={`width: ${screen.width}; height: ${screen.height}`}
+          >
+            <p class="p-2 type-label whitespace-nowrap text-hue sm:p-3">
+              {screen.name} <span class="hidden tabular-nums sm:inline">{screen.px}px</span>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section id="surfaces" titleId="surfaces-title" lead="Surfaces." rest="Ink and tint.">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+      <div class="riso p-8 sm:p-12">
+        <p class="type-item">Ink block</p>
+        <p class="mt-3 max-w-md type-body text-muted">
+          <code class="type-code">riso</code>: ink, a dotted grid in white at 16% and the surface grain.
+        </p>
+      </div>
+      <div class="riso-light p-8 sm:p-12">
+        <p class="type-item">Tinted block</p>
+        <p class="mt-3 max-w-md type-body text-muted">
+          <code class="type-code">riso-light</code>: ink at 3%, a dotted grid in ink at 16% and the soft grain.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+</Page>

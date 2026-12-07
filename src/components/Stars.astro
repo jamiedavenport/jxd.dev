@@ -1,0 +1,23 @@
+---
+// A repository's GitHub star count beside a solid yellow star, such as "166 stars", fetched at build time.
+// Renders nothing when GitHub could not be reached, so a page never shows a wrong or empty count.
+import Icon from "@/components/Icon.astro";
+import { formatStars, getStars, type Repo } from "@/lib/github";
+
+type Props = {
+  repo: Repo;
+};
+
+const { repo } = Astro.props;
+const stars = await getStars(repo);
+---
+
+{
+  stars !== undefined && (
+    <span class="inline-flex items-center gap-2 type-label text-muted tabular-nums">
+      <Icon name="star" size={14} class="fill-current text-star" />
+      {formatStars(stars)}
+      <span class="sr-only"> on GitHub</span>
+    </span>
+  )
+}

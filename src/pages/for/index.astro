@@ -1,0 +1,22 @@
+---
+import EntryGrid from "@/components/EntryGrid.astro";
+import Section from "@/components/Section.astro";
+import Page from "@/layouts/Page.astro";
+import { audiences, locations, sections } from "@/lib/catalog";
+import { hubs } from "@/lib/pages/hubs";
+---
+
+<Page section="audiences" page={hubs.audiences}>
+  <Section titleId="audiences-title" lead="Who we work with." rest="Pick the one that sounds like you.">
+    <EntryGrid entries={audiences} cta="Learn more" />
+  </Section>
+
+  <Section
+    titleId="locations-title"
+    lead="Where we work."
+    rest="London and Leeds, working worldwide."
+    link={{ href: sections.locations.href, label: "All locations" }}
+  >
+    <EntryGrid entries={locations} columns={2} cta="Learn more" />
+  </Section>
+</Page>

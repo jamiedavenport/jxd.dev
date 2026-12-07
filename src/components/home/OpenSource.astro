@@ -1,0 +1,35 @@
+---
+// The open source tools JXD maintains: the featured tool (PolicyStack) in full, then the others in
+// a row, most stars first, as swatch links like the header menu items, each with its GitHub stars.
+import Section from "@/components/Section.astro";
+import Stars from "@/components/Stars.astro";
+import SwatchLink from "@/components/SwatchLink.astro";
+import ToolShowcase from "@/components/ToolShowcase.astro";
+import { except, sections } from "@/lib/catalog";
+import { openSource } from "@/lib/home";
+import { featuredTool, toolsByStars } from "@/lib/pages/tools";
+
+const others = except(await toolsByStars(), featuredTool.slug);
+---
+
+<Section
+  id="open-source"
+  titleId="open-source-title"
+  lead={openSource.lead}
+  rest={openSource.rest}
+  link={{ href: sections.tools.href, label: "All open source tools" }}
+>
+  <ToolShowcase tool={featuredTool} />
+  <ul class="mt-16 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-3" role="list">
+    {
+      others.map((tool) => (
+        <li>
+          <SwatchLink href={tool.href} hue={tool.hue} title={tool.name}>
+            <Stars repo={tool.repo} slot="meta" />
+            {tool.summary}
+          </SwatchLink>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

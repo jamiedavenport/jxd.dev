@@ -1,0 +1,151 @@
+---
+// The watermark below the footer: an isometric city in fine ink, half its blocks printed in the
+// page's hue (pale tint and shade on the sides, halftone dots on top).
+// Blocks rise into place, staggered out from the centre, the first time the city scrolls into view.
+// Generated at build time from a fixed seed, so every page ships the same plain SVG.
+// Settings decided on 2026-12-06: height 200px, ink 0.5, stroke 1.5px, red blocks 0.5, no top fade,
+// rise 500ms, stagger 25ms.
+import { uniqueId } from "@/lib/ids";
+import { COS30, pathThrough, project, type P3 } from "@/lib/isometric";
+
+const GRID = 64;
+const SIZE = 50;
+const HEIGHT_PX = 200;
+// The city is wide enough that on screens up to this width it is cropped at the sides only,
+// so the tops of the tallest blocks are never cut off.
+const WIDEST_SCREEN = 3840;
+const RED_SHARE = 0.5;
+
+let seed = 11;
+const random = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const path = (pts: P3[]) => pathThrough(pts.map(project), true);
+
+// Rows run back to front. Back blocks are tallest, so the skyline reads above the front rows.
+const rows = [
+  { min: 70, spread: 70, tower: 25 },
+  { min: 44, spread: 70, tower: 0 },
+  { min: 14, spread: 46, tower: 0 },
+];
+// Columns needed to cover half the widest screen. The band height fixes the scale at about 0.76,
+// so 0.7 leaves a margin.
+const columns = Math.ceil(WIDEST_SCREEN / 2 / 0.7 / (GRID * COS30)) + 2;
+
+const blocks = rows.flatMap((row, r) => {
+  const out = [];
+  for (let c = -columns; c <= columns; c++) {
+    if ((c + r) % 2 !== 0) {continue;}
+    const h = Math.round(row.min + random() * row.spread + (random() > 0.9 ? row.tower : 0));
+    const red = random() < RED_SHARE;
+    const x = ((r + c) / 2) * GRID;
+    const y = ((r - c) / 2) * GRID;
+    out.push({
+      red,
+      order: Math.abs(c) + (rows.length - 1 - r) * 2,
+      top: path([[x, y, h], [x + SIZE, y, h], [x + SIZE, y + SIZE, h], [x, y + SIZE, h]]),
+      left: path([[x, y + SIZE, 0], [x + SIZE, y + SIZE, 0], [x + SIZE, y + SIZE, h], [x, y + SIZE, h]]),
+      right: path([[x + SIZE, y, 0], [x + SIZE, y + SIZE, 0], [x + SIZE, y + SIZE, h], [x + SIZE, y, h]]),
+      peak: (x + y) * 0.5 - h,
+    });
+  }
+  return out;
+});
+
+// Fit the viewBox: a little air above the tallest block, and the front row cut by the page edge.
+const top = Math.min(...blocks.map((b) => b.peak)) - 8;
+const bottom = (rows.length - 1) * GRID * 0.5 + SIZE * 0.5;
+const viewHeight = bottom - top;
+const viewWidth = Math.ceil((WIDEST_SCREEN * viewHeight) / HEIGHT_PX);
+const viewBox = `${-viewWidth / 2} ${top.toFixed(1)} ${viewWidth} ${viewHeight.toFixed(1)}`;
+// Unique per city, so a page that shows the skyline more than once keeps valid ids.
+const halftone = uniqueId("skyline-halftone-");
+---
+
+<div class="skyline" aria-hidden="true" style={`--skyline-halftone: url(#${halftone})`}>
+  <svg viewBox={viewBox} preserveAspectRatio="xMidYMax slice" fill="none">
+    <defs>
+      <pattern id={halftone} width="4" height="4" patternUnits="userSpaceOnUse">
+        <rect width="4" height="4" fill="var(--color-paper)"></rect>
+        <circle cx="2" cy="2" r="0.9" fill="var(--hue)"></circle>
+      </pattern>
+    </defs>
+    {
+      blocks.map((b) => (
+        <g class:list={["skyline-block", b.red && "is-inked"]} style={`--order: ${b.order}`}>
+          <path d={b.left} class="skyline-left" />
+          <path d={b.right} class="skyline-right" />
+          <path d={b.top} class="skyline-top" />
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<script>
+  // Every city on the page rises the first time it scrolls into view.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+          entry.target.dataset.in = "";
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.3 },
+  );
+  for (const city of document.querySelectorAll<HTMLElement>(".skyline")) {
+    observer.observe(city);
+  }
+</script>
+
+<style>
+  .skyline {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: none;
+  }
+  .skyline svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .skyline path {
+    fill: var(--color-paper);
+    stroke: var(--color-ink);
+    stroke-opacity: 0.5;
+    stroke-width: 1.5;
+    stroke-linejoin: miter;
+    vector-effect: non-scaling-stroke;
+  }
+  .is-inked .skyline-left {
+    fill: var(--hue-pale);
+  }
+  .is-inked .skyline-right {
+    /* off-scale: the skyline's tuned print setting, a shade between the pale tint and the ink. */
+    fill: color-mix(in oklch, var(--hue-pale), var(--hue) 14%);
+  }
+  .is-inked .skyline-top {
+    fill: var(--skyline-halftone);
+  }
+  /* Blocks wait below the page edge only when scripts can reveal them and motion is welcome. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .skyline-block {
+      transform-box: fill-box;
+      /* Far enough that even the back row starts fully below the page edge. */
+      transform: translateY(150%);
+      transition: transform var(--duration-arrive) var(--ease-out-soft) calc(var(--order) * 25ms);
+    }
+    .skyline[data-in] .skyline-block {
+      transform: none;
+    }
+  }
+</style>

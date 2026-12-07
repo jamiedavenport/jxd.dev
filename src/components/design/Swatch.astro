@@ -1,0 +1,25 @@
+---
+// A colour token on /studio/tokens/: a block of the colour with its variable name in the top left
+// and its value in the bottom left, in ink or paper, whichever reads better on it.
+import { textOn } from "@/lib/design-tokens";
+
+type Props = {
+  /** The CSS variable, such as --color-ink. */
+  name: string;
+  /** Its value, as written in global.css. */
+  value: string;
+};
+
+const { name, value } = Astro.props;
+---
+
+<div
+  class:list={[
+    "flex h-36 flex-col justify-between p-4 ring-1 ring-line ring-inset",
+    textOn(value) === "paper" ? "text-paper" : "text-ink",
+  ]}
+  style={`background: ${value}`}
+>
+  <p class="type-code break-words">{name}</p>
+  <p class="type-code break-words">{value}</p>
+</div>

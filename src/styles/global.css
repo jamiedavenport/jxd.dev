@@ -1,60 +1,500 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* Allo by Josh Puckett, SIL Open Font License 1.1 (public/fonts/Allo-LICENSE.txt).
+   Variable axes: wght 100-900, opsz 9-32 (follows font size)
+   Subset to Latin, and the roundness axis (ROND) instanced at 0 with fontTools (varLib.instancer ROND=0), which cuts
+   the file from 480KB to 146KB. Rebuild from the official release to add scripts or change roundness. */
 @font-face {
-  font-family: InterVariable;
+  font-family: Allo;
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/InterVariable.woff2") format("woff2");
+  src: url("/fonts/AlloVariable.woff2") format("woff2");
 }
 
 @theme {
-  --font-sans: InterVariable, ui-sans-serif, system-ui, sans-serif;
-  --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+  --font-sans: Allo, ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand palette. The page stays quiet; red is the signature accent. */
+  --color-paper: oklch(0.994 0.002 90);
+  --color-ink: oklch(0.21 0.006 90);
+  --color-muted: oklch(0.47 0.006 90);
+  --color-line: oklch(0.21 0.006 90 / 10%);
+  --color-brand: oklch(0.57 0.22 28);
+  --color-brand-ink: oklch(0.47 0.19 28);
+  /* GitHub stars only: the solid star beside a repository's star count. */
+  --color-star: oklch(0.83 0.16 85);
+
+  /* Text sizes: the only text-* sizes. Templates never use them directly: every text takes a type role (type-display ... type-label).
+     Each size carries its leading: 1.4 for small text, 1.6 for body. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+
+  /* Leading: snug for labels and small text, normal for body, relaxed for long-form prose and code.
+     Headings set their own (type-heading). */
+  --leading-*: initial;
+  --leading-snug: 1.4;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.7;
+
+  /* Panel shapes: the default panel, the stat panel and the portrait. */
+  --aspect-panel: 4 / 3;
+  --aspect-stat: 5 / 4;
+  --aspect-portrait: 4 / 5;
 }
 
-@keyframes content-fade-out {
-  to {
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    line-height: var(--leading-normal);
+    font-synthesis: none;
+    /* Sharp Allo for the engineering register. */
+    font-variation-settings: "ROND" 0;
+  }
+
+  /* Two weights only: 400 and 500. Bold text in prose and policies is medium, not 700. */
+  b,
+  strong {
+    font-weight: 500;
+  }
+
+  ::selection {
+    background-color: --alpha(var(--color-brand) / 16%);
+  }
+
+  [id] {
+    scroll-margin-top: 1.5rem;
+  }
+}
+
+:root {
+  /* The easing for things that arrive: menus, the first-screen rise and the footer skyline. */
+  --ease-out-soft: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Feedback: hover, press and exits (duration-150 in classes). */
+  --duration-fast: 150ms;
+  /* Things that open: the header menus, the phone menu and small pops. */
+  --duration-enter: 200ms;
+  /* Things that arrive: the first-screen rise and the footer skyline. */
+  --duration-arrive: 500ms;
+
+  /* Speckle grain: thresholded noise, one layer of dark specks and one of light specks. */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -11.2'/></filter><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 18 -11.4'/></filter><rect width='100%' height='100%' filter='url(%23d)' opacity='0.4'/><rect width='100%' height='100%' filter='url(%23l)' opacity='0.3'/></svg>");
+  /* Softer grain for light surfaces: dark specks only. */
+  --grain-soft: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -11.2'/></filter><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 18 -11.4'/></filter><rect width='100%' height='100%' filter='url(%23d)' opacity='0.1'/></svg>");
+  /* Lighter grain for text-bearing dark surfaces, so body copy stays easy to read. */
+  --grain-surface: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -11.2'/></filter><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 18 -11.4'/></filter><rect width='100%' height='100%' filter='url(%23d)' opacity='0.14'/><rect width='100%' height='100%' filter='url(%23l)' opacity='0.12'/></svg>");
+}
+
+/* Hues: five riso inks. Each sets a strong ink for colour panels, a pale tint for dropdown swatches
+   and the footer skyline, and a deep shade for duotone photo shadows. Every catalog page has a hue:
+   its dropdown item, its panels and its skyline all print in it. Red is the default and the brand.
+   White on --hue: red 5.0:1, blue 4.9:1, green 4.7:1, purple 6.6:1, pink 3.4:1. Pink passes only for
+   large text (24px, or 18.66px bold), so keep small white labels off pink panels. */
+:root,
+[data-hue="red"] {
+  --hue: var(--color-brand);
+  --hue-pale: oklch(0.955 0.03 28);
+  --hue-deep: oklch(0.24 0.07 28);
+}
+[data-hue="blue"] {
+  --hue: oklch(0.55 0.17 258);
+  --hue-pale: oklch(0.955 0.025 258);
+  --hue-deep: oklch(0.24 0.07 258);
+}
+[data-hue="green"] {
+  /* 0.545 lightness keeps white labels on green panels above 4.5:1 (WCAG AA). */
+  --hue: oklch(0.545 0.125 158);
+  --hue-pale: oklch(0.955 0.03 158);
+  --hue-deep: oklch(0.25 0.05 158);
+}
+[data-hue="pink"] {
+  --hue: oklch(0.66 0.19 358);
+  --hue-pale: oklch(0.955 0.03 358);
+  --hue-deep: oklch(0.27 0.08 358);
+}
+[data-hue="purple"] {
+  --hue: oklch(0.5 0.18 300);
+  --hue-pale: oklch(0.955 0.03 300);
+  --hue-deep: oklch(0.22 0.08 300);
+}
+
+/* The current hue as a colour utility (bg-hue, text-hue) for small accents: bullets, step markers,
+   checks and badges. Inline, so each element reads the hue it inherits rather than the root's. */
+@theme inline {
+  --color-hue: var(--hue);
+}
+
+/* Colour panels (src/components/Panel.astro), printed like a risograph in the hue they inherit:
+   --stroke for line art, --mis for the off-register second ink, and --hi/--lo for duotone photos. */
+@layer components {
+  .panel {
+    --panel: var(--hue);
+    --stroke: #fff;
+    --accent: #fff;
+    --mis: var(--color-ink);
+    --hi: var(--hue);
+    --lo: var(--hue-deep);
+    background: var(--panel);
+  }
+
+  .panel-dot {
+    fill: var(--stroke);
+    opacity: 0.5;
+  }
+  .panel-line {
+    stroke: var(--stroke);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    fill: none;
+  }
+  .panel-line.is-panel {
+    fill: var(--panel);
+  }
+  .panel-riso .panel-line.is-panel {
+    fill: var(--halftone);
+  }
+  .panel-line.is-accent {
+    fill: var(--accent);
+  }
+  .panel-line.is-dashed,
+  .panel-misregister-line.is-dashed {
+    stroke-dasharray: 4 5;
+  }
+  .panel-halftone-bg {
+    fill: var(--panel);
+  }
+  .panel-halftone-dot {
+    fill: var(--stroke);
+    opacity: 0.45;
+  }
+  .panel-misregister {
+    transform: translate(2.5px, 2px);
+  }
+  .panel-misregister-line {
+    stroke: var(--mis);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+    fill: none;
+    opacity: 0.55;
+  }
+  .panel-frame {
+    fill: none;
+    stroke: var(--stroke);
+    stroke-width: 1;
+    opacity: 0.25;
+  }
+  .panel-loop {
+    fill: none;
+    stroke: var(--stroke);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .panel-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--grain);
+    background-size: 240px;
+    opacity: 0.9;
+  }
+
+  /* Duotone photo cut-out for collage panels: highlights print in --hi, shadows in --lo. */
+  .panel-photo {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    background: var(--hi);
+    clip-path: inset(0 0 0 42%);
+  }
+  .panel-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.25) brightness(1.05);
+    mix-blend-mode: multiply;
+  }
+  .panel-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--lo);
+    mix-blend-mode: lighten;
+  }
+
+  /* A single staggered rise for first-screen content. Set --i for the order. */
+  .rise {
+    animation: rise var(--duration-arrive) var(--ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation-name: fade-in;
+      animation-duration: var(--duration-enter);
+      animation-delay: 0ms;
+    }
+  }
+}
+
+/* Type roles: the only type styles. Every piece of text takes one, never a bare size, leading or
+   tracking (bun run tokens checks). Heading tracking and leading scale with the size, from about
+   -0.02em and 1.27 at 24px to -0.03em and 1.06 at 64px. type-heading is the treatment the heading
+   roles share; Prose applies it to its headings. */
+@utility type-heading {
+  --tw-font-weight: 500;
+  font-weight: 500;
+  --tw-leading: calc(0.95em + 7px);
+  line-height: calc(0.95em + 7px);
+  --tw-tracking: calc(-0.034em + 0.3px);
+  letter-spacing: calc(-0.034em + 0.3px);
+  text-wrap: balance;
+}
+
+/* Sized heading roles: the type scale above 18px. Each is the heading treatment at fixed sizes,
+   growing from sm (and lg for display), so a heading of one kind is the same size on every page. */
+@utility type-display {
+  @apply type-heading;
+  font-size: 2.25rem;
+
+  /* 36px, 48px from md and 64px from xl: each sentence of the homepage title fits on its own line
+     beside the hero panel, with room to spare. */
+  @variant md {
+    font-size: 3rem;
+  }
+
+  @variant xl {
+    font-size: 4rem;
+  }
+}
+
+@utility type-title {
+  @apply type-heading;
+  font-size: 1.875rem;
+
+  /* 30px, 40px from md and 48px from xl: a step below type-display. A page title is two sentences
+     of 24 characters or fewer, one per line, so each fits on its own line beside the hero panel. */
+  @variant md {
+    font-size: 2.5rem;
+  }
+
+  @variant xl {
+    font-size: 3rem;
+  }
+}
+
+@utility type-headline {
+  @apply type-heading;
+  font-size: 2.25rem;
+
+  @variant sm {
+    font-size: 3rem;
+  }
+}
+
+@utility type-section {
+  @apply type-heading;
+  font-size: 1.875rem;
+
+  @variant sm {
+    font-size: 2.25rem;
+  }
+}
+
+@utility type-subheading {
+  @apply type-heading;
+  font-size: 1.5rem;
+}
+
+/* The title of an item in a grid, list or menu: a card, a cell, a step, a phone menu link. */
+@utility type-item {
+  font-size: var(--text-lg);
+  --tw-leading: var(--leading-snug);
+  line-height: var(--leading-snug);
+  --tw-font-weight: 500;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+/* Text roles: every paragraph and piece of interface text takes one of these, never a bare size. */
+
+/* The paragraph under a page title. */
+@utility type-lede {
+  font-size: var(--text-lg);
+  --tw-leading: var(--leading-normal);
+  line-height: var(--leading-normal);
+  text-wrap: pretty;
+}
+
+/* Paragraphs, answers and descriptions. */
+@utility type-body {
+  font-size: var(--text-base);
+  --tw-leading: var(--leading-normal);
+  line-height: var(--leading-normal);
+  text-wrap: pretty;
+}
+
+/* Interface text: buttons, menus, captions, table cells, form labels and short notes. */
+@utility type-small {
+  font-size: var(--text-sm);
+  --tw-leading: var(--leading-snug);
+  line-height: var(--leading-snug);
+}
+
+/* Commands and code examples, in the monospace font. */
+@utility type-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  --tw-leading: var(--leading-relaxed);
+  line-height: var(--leading-relaxed);
+}
+
+@utility type-label {
+  font-size: var(--text-xs);
+  --tw-leading: var(--leading-snug);
+  line-height: var(--leading-snug);
+  --tw-font-weight: 500;
+  font-weight: 500;
+  --tw-tracking: 0.06em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Vertical rhythm: every page section uses section-y. Two neighbouring sections sit
+   96px apart on phones and 128px apart from the sm breakpoint up. */
+@utility section-y {
+  padding-block: 3rem;
+
+  @variant sm {
+    padding-block: 4rem;
+  }
+}
+
+/* Riso surfaces: a dotted grid and speckle grain on a block. `riso` is the ink block: it sets paper
+   text and remaps muted (paper at 70%) and line (white at 10%) inside it, so text-muted and border-line
+   read on ink. Ink itself is not remapped. `riso-light` is the tinted block, ink at 3%. Each sets its
+   own background, so blocks never drift. */
+@utility riso {
+  --color-muted: --alpha(var(--color-paper) / 70%);
+  --color-line: --alpha(var(--color-white) / 10%);
+  color: var(--color-paper);
+  background-color: var(--color-ink);
+  background-image:
+    var(--grain-surface),
+    radial-gradient(circle at 10px 10px, --alpha(white / 16%) 0.9px, transparent 1.2px);
+  background-size:
+    240px 240px,
+    20px 20px;
+}
+
+/* on-ink: a style for content inside a riso ink block, such as a white check where the page's hue would
+   sit on paper (Checklist). */
+@custom-variant on-ink (:where(.riso) &);
+
+@utility riso-light {
+  background-color: --alpha(var(--color-ink) / 3%);
+  background-image:
+    var(--grain-soft),
+    radial-gradient(circle at 10px 10px, --alpha(var(--color-ink) / 16%) 0.9px, transparent 1.2px);
+  background-size:
+    240px 240px,
+    20px 20px;
+}
+
+/* Links and controls. focus-ring: a 2px ink outline 2px out; add focus-visible:-outline-offset-2 for
+   rows and focus-visible:outline-white on ink. link-fade: the link fades to 70% on hover.
+   group-fade: the same fade, when the enclosing link (.group) is hovered. */
+@utility focus-ring {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+}
+
+@utility link-fade {
+  @apply transition-opacity duration-150 ease-out hover:opacity-70;
+}
+
+@utility group-fade {
+  @apply transition-opacity duration-150 ease-out group-hover:opacity-70;
+}
+
+/* A box that scrolls sideways on its own, for wide tables (ScrollRegion and the policy tables). It
+   takes focus, so keyboard users can scroll it, and shows the focus ring 4px out. */
+@utility scroll-region {
+  @apply relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink;
+}
+
+/* Stacking: the header sits at z-30, so menus open over the page; the skip link sits at z-50, above it. */
+
+/* Dropdown menu items: hover fades in a light riso swatch in the item's hue (data-hue), the same hue
+   its page prints in. Every item uses the same faint offset-dot pattern and grain. Only the background
+   changes. Settings tuned on 2026-12-06: ink 0.05, dot 1.5px, spacing 1.3x (20.8px), grain 0.5,
+   lightness 0.955, colour strength 0.75. */
+@layer components {
+  .menu-surface {
+    --swatch: var(--hue-pale);
+    /* off-scale: the swatch's tuned print setting (pattern ink 0.05), not a UI alpha. */
+    --swatch-ink: color-mix(in oklch, var(--hue) 5%, transparent);
+    position: relative;
+    isolation: isolate;
+  }
+  .menu-surface::before,
+  .menu-surface::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     opacity: 0;
+    transition: opacity var(--duration-fast) ease-out;
   }
-}
-
-@keyframes content-fade-in {
-  from {
-    opacity: 0;
+  .menu-surface::before {
+    background-color: var(--swatch);
+    background-image:
+      radial-gradient(circle at 25% 25%, var(--swatch-ink) 1.5px, transparent 1.9px),
+      radial-gradient(circle at 75% 75%, var(--swatch-ink) 1.5px, transparent 1.9px);
+    background-size:
+      20.8px 20.8px,
+      20.8px 20.8px;
   }
-}
-
-::view-transition-group(page-content) {
-  animation: none;
-}
-
-::view-transition-group(jxd-mark) {
-  animation-duration: 300ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(jxd-mark),
-::view-transition-new(jxd-mark) {
-  height: 100%;
-  mix-blend-mode: normal;
-  animation-duration: 300ms;
-}
-
-/* Astro runs fallback phases sequentially, so no incoming delay is needed. */
-[data-astro-transition-fallback="new"] main {
-  animation-delay: 0ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  .menu-surface::after {
+    background-image: var(--grain-soft);
+    background-size: 240px 240px;
   }
-
-  [data-astro-transition-fallback] main {
-    animation: none !important;
+  @media (hover: hover) and (pointer: fine) {
+    .menu-surface:hover::before {
+      opacity: 1;
+    }
+    .menu-surface:hover::after {
+      opacity: 0.5;
+    }
+  }
+  /* data-swatch shows the swatch without hover, as on /studio/tokens/. */
+  .menu-surface:is(:focus-visible, [data-swatch])::before {
+    opacity: 1;
+  }
+  .menu-surface:is(:focus-visible, [data-swatch])::after {
+    opacity: 0.5;
   }
 }

@@ -1,0 +1,247 @@
+---
+// Graphics: every graphic on the site, rendered live from the same components the pages use: the
+// isometric drawings, the five inks, the print treatments, the photo library, the
+// skyline and the share cards. Part of Open studio (/studio/).
+import "@/styles/design.css";
+import Panel from "@/components/Panel.astro";
+import Prints from "@/components/Prints.astro";
+import Skyline from "@/components/Skyline.astro";
+import Page from "@/layouts/Page.astro";
+import { studioPage, studioTabs } from "@/lib/pages/studio";
+import {
+  audiences,
+  locations,
+  services,
+  stack,
+  studio,
+  tools,
+} from "@/lib/catalog";
+import { hues } from "@/lib/hues";
+import { drawings, type DrawingName } from "@/lib/isometric";
+import { ogImagePath } from "@/lib/og";
+import { photos } from "@/lib/photos";
+
+
+const isDrawing = (name: string): name is DrawingName => name in drawings;
+const drawingNames = Object.keys(drawings).filter(isDrawing);
+
+// Where each drawing is used: every catalog entry that prints it, plus the panels placed by hand.
+const entries = [
+  ...services,
+  ...audiences,
+  ...locations,
+  ...tools,
+  ...stack,
+  ...studio,
+];
+const placed: Partial<Record<DrawingName, string[]>> = {
+  stack: ["Homepage hero"],
+  portrait: ["Homepage founder portrait"],
+};
+const usedBy = (name: DrawingName) => [
+  ...(placed[name] ?? []),
+  ...entries.filter((item) => item.drawing === name).map((item) => item.name),
+];
+/** Each drawing prints in the hue of the first entry that uses it, as it does on the site. */
+const hueOf = (name: DrawingName) => entries.find((item) => item.drawing === name)?.hue;
+
+const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
+/** "Used by A, B and C.", without doubling the stop after a title that ends in a question mark. */
+const usageNote = (uses: string[]) => {
+  if (uses.length === 0) {
+    return "Not used on a page yet.";
+  }
+  const names = list.format(uses);
+  return `Used by ${names}${/[.?!]$/.test(names) ? "" : "."}`;
+};
+
+const photoNames = Object.keys(photos).filter((name): name is keyof typeof photos => name in photos);
+
+const cards = [
+  { path: "/", label: "Home" },
+  { path: "/services/mvp/", label: "A service" },
+  { path: "/locations/leeds/", label: "A location" },
+  { path: "/studio/graphics/", label: "This page" },
+];
+
+const sections = {
+  drawings: { id: "drawings", label: "Drawings" },
+  inks: { id: "inks", label: "Inks" },
+  treatments: { id: "treatments", label: "Print treatments" },
+  photos: { id: "photos", label: "Photos" },
+  skyline: { id: "skyline", label: "Skyline" },
+  cards: { id: "cards", label: "Share cards" },
+};
+---
+
+<Page section="studio" page={studioPage("graphics")} tabs={studioTabs("graphics")} contact={false}>
+
+  <!-- Drawings --------------------------------------------------------------------------------- -->
+  <section class="section-y" aria-labelledby={sections.drawings.id}>
+    <h2 id={sections.drawings.id} class="ds-h2">Drawings</h2>
+    <p class="ds-lede">
+      {drawingNames.length} isometric line drawings, one for each kind of page, built from boxes in
+      <code>src/lib/isometric.ts</code> and fitted to a 400 by 300 panel at build time. Faces print as
+      halftone, one block per drawing prints solid, and a second ink sits slightly off register. Each
+      prints here in the hue of the first page that uses it.
+    </p>
+    <ul class="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2" role="list">
+      {
+        drawingNames.map((name) => {
+          const uses = usedBy(name);
+          return (
+            <li class="min-w-0">
+              <Panel drawing={name} hue={hueOf(name)} class="aspect-panel" />
+              <p class="mt-4 font-medium">{name}</p>
+              <p class="ds-meta mt-1">
+                {usageNote(uses)}
+              </p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <!-- Inks ------------------------------------------------------------------------------------- -->
+  <section class="section-y" aria-labelledby={sections.inks.id}>
+    <h2 id={sections.inks.id} class="ds-h2">Inks</h2>
+    <p class="ds-lede">
+      Every panel prints in one of five inks. A page prints in its own hue, and a card prints in its
+      entry's hue, so neighbouring cards never share an ink.
+    </p>
+    <ul class="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-3 lg:grid-cols-5" role="list">
+      {
+        hues.map((hue) => (
+          <li class="min-w-0">
+            <Panel drawing="team" hue={hue} class="aspect-panel" />
+            <p class="ds-meta mt-3">{hue}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Print treatments ------------------------------------------------------------------------- -->
+  <section class="section-y" aria-labelledby={sections.treatments.id}>
+    <h2 id={sections.treatments.id} class="ds-h2">Print treatments</h2>
+    <p class="ds-lede">
+      Three ways a panel prints, from quiet to prominent. Cards use the riso panel; heroes and portraits
+      use the collage, always on its prints.
+    </p>
+    <ul class="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 lg:grid-cols-3" role="list">
+      <li class="min-w-0">
+        <Panel drawing="stack" class="aspect-panel" />
+        <p class="mt-4 font-medium">Riso</p>
+        <p class="ds-meta mt-1">
+          A dotted grid, the drawing with halftone faces, a second ink off register, and grain. Cards and
+          section figures.
+        </p>
+      </li>
+      <li class="min-w-0">
+        <Panel drawing="stack" variant="collage" photo={photos.components} class="aspect-panel" />
+        <p class="mt-4 font-medium">Collage</p>
+        <p class="ds-meta mt-1">
+          A photo printed as a two-ink duotone behind the drawing, solid faces and one loose hand-drawn loop.
+          Only inside Prints.
+        </p>
+      </li>
+      <li class="min-w-0">
+        <Prints>
+          <Panel drawing="stack" variant="collage" photo={photos.components} class="aspect-panel" />
+        </Prints>
+        <p class="mt-4 font-medium">Collage on Prints</p>
+        <p class="ds-meta mt-1">
+          A pale tint turned back 4° and a deep halftone turned forward 3°. Every hero panel and the founder
+          portrait.
+        </p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Photos ----------------------------------------------------------------------------------- -->
+  <section class="section-y" aria-labelledby={sections.photos.id}>
+    <h2 id={sections.photos.id} class="ds-h2">Photos</h2>
+    <p class="ds-lede">
+      The photo library in <code>src/lib/photos.ts</code>. Photos never show in their own colours: a
+      collage prints each one as a duotone in the panel's ink. These are placeholders until real
+      project screenshots and team photos replace them.
+    </p>
+    <ul class="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4" role="list">
+      {
+        photoNames.map((name, i) => (
+          <li class="min-w-0">
+            <Panel
+              drawing={drawingNames[i % drawingNames.length]}
+              hue={hues[i % hues.length]}
+              variant="collage"
+              photo={photos[name]}
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+              class="aspect-panel"
+            />
+            <p class="mt-4 font-medium">{name}</p>
+            <p class="ds-meta mt-1">{photos[name].alt}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Skyline ---------------------------------------------------------------------------------- -->
+  <section class="section-y" aria-labelledby={sections.skyline.id}>
+    <h2 id={sections.skyline.id} class="ds-h2">Skyline</h2>
+    <p class="ds-lede">
+      The watermark under every footer: an isometric city in fine ink, half its blocks in the page's
+      hue. Generated from a fixed seed, so every page ships the same SVG. Blocks rise in from the centre
+      the first time it scrolls into view.
+    </p>
+    <div class="mt-12">
+      <Skyline />
+    </div>
+  </section>
+
+  <!-- Share cards ------------------------------------------------------------------------------ -->
+  <section class="section-y" aria-labelledby={sections.cards.id}>
+    <h2 id={sections.cards.id} class="ds-h2">Share cards</h2>
+    <p class="ds-lede">
+      Every page gets a 1200 by 630 card for link previews, drawn after each build from the page's
+      title, address, hue and first drawing. They exist in built sites only, so they are missing in
+      development.
+    </p>
+    <ul class="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2" role="list">
+      {
+        cards.map((card) => (
+          <li class="min-w-0" data-card>
+            <img
+              src={ogImagePath(card.path)}
+              alt={`The share card for ${card.path}`}
+              width="1200"
+              height="630"
+              loading="lazy"
+              decoding="async"
+              class="block h-auto w-full outline-1 -outline-offset-1 outline-ink/10"
+            />
+            <p class="ds-meta mt-3">
+              {card.label} · {card.path}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+</Page>
+
+<script>
+  // Cards are drawn after the build, so in development they 404: hide the empty frames.
+  for (const card of document.querySelectorAll<HTMLElement>("[data-card]")) {
+    const image = card.querySelector("img");
+    const hide = () => {
+      card.hidden = true;
+    };
+    if (image?.complete && image.naturalWidth === 0) {
+      hide();
+    }
+    image?.addEventListener("error", hide);
+  }
+</script>

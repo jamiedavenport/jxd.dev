@@ -1,0 +1,44 @@
+---
+// Solid call to action: square corners, the label, then the icon in its own square cell.
+// `ink` is the default, for every main action on every page; `paper` sits on dark or coloured blocks.
+// With `href` it is a link (links that leave the site open in a new tab); without, a button.
+import type { HTMLAttributes } from "astro/types";
+import Icon, { type IconName } from "@/components/Icon.astro";
+import { newTabAttrs } from "@/lib/text";
+
+type Props = {
+  variant?: "ink" | "paper";
+  size?: "sm" | "md";
+  icon?: IconName;
+} & ((HTMLAttributes<"a"> & { href: string }) | (HTMLAttributes<"button"> & { href?: undefined }));
+
+const { variant = "ink", size = "md", icon = "arrowRight", class: className, ...attrs } = Astro.props;
+const classes = [
+  "group inline-flex items-stretch font-medium whitespace-nowrap touch-manipulation transition-[background-color,scale,opacity] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-97 disabled:cursor-wait disabled:opacity-70",
+  size === "md" ? "h-11" : "h-10 type-small",
+  variant === "ink" && "bg-ink text-paper hover:bg-ink/85 focus-visible:outline-ink",
+  variant === "paper" && "bg-paper text-ink hover:bg-paper/85 focus-visible:outline-white",
+  className,
+];
+const label = ["flex items-center", size === "md" ? "pl-4" : "pl-3"];
+const iconCell = [
+  "flex items-center justify-center transition-transform duration-150 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0",
+  size === "md" ? "w-11" : "w-10",
+];
+const iconSize = size === "md" ? 16 : 14;
+// Links that leave the site open in a new tab (newTabAttrs), unless the caller sets its own target.
+---
+
+{
+  attrs.href === undefined ? (
+    <button {...{ type: "button" as const, ...attrs }} class:list={classes}>
+      <span class:list={label}><slot /></span>
+      <span class:list={iconCell}><Icon name={icon} size={iconSize} /></span>
+    </button>
+  ) : (
+    <a {...{ ...newTabAttrs(attrs.href), ...attrs }} class:list={classes}>
+      <span class:list={label}><slot /></span>
+      <span class:list={iconCell}><Icon name={icon} size={iconSize} /></span>
+    </a>
+  )
+}

@@ -1,0 +1,37 @@
+---
+// A linked card: a colour panel, a heading, a summary and a call to action, with the whole card as
+// the link. The `meta` slot sits above the heading, such as a tool's GitHub stars.
+import Chevron from "@/components/Chevron.astro";
+import Panel from "@/components/Panel.astro";
+import type { Hue } from "@/lib/hues";
+import type { DrawingName } from "@/lib/isometric";
+
+type Props = {
+  href: string;
+  title: string;
+  summary: string;
+  drawing: DrawingName;
+  /** The hue of the entry the card links to. */
+  hue: Hue;
+  cta: string;
+  /** Heading level, so the outline stays correct under the section heading. */
+  headingLevel?: "h2" | "h3";
+};
+
+const { href, title, summary, drawing, hue, cta, headingLevel = "h3" } = Astro.props;
+const Heading = headingLevel;
+const meta = Astro.slots.has("meta");
+---
+
+<a href={href} class="group flex w-full flex-col focus-ring focus-visible:outline-offset-4">
+  <Panel drawing={drawing} hue={hue} class="aspect-panel" />
+  <div class="flex flex-1 flex-col pt-6">
+    <slot name="meta" />
+    <Heading class:list={["type-item group-fade", meta && "mt-3"]}>{title}</Heading>
+    <p class="mt-2 type-body text-muted">{summary}</p>
+    <span class="mt-auto inline-flex min-h-10 items-center gap-1 pt-4 type-small font-medium">
+      {cta}
+      <Chevron />
+    </span>
+  </div>
+</a>

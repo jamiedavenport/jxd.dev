@@ -1,0 +1,13 @@
+---
+import EntryGrid from "@/components/EntryGrid.astro";
+import Section from "@/components/Section.astro";
+import Page from "@/layouts/Page.astro";
+import { locations } from "@/lib/catalog";
+import { hubs } from "@/lib/pages/hubs";
+---
+
+<Page section="locations" page={hubs.locations}>
+  <Section titleId="locations-list-title" lead="Where we work." rest="Three ways to work with us.">
+    <EntryGrid entries={locations} cta="Learn more" />
+  </Section>
+</Page>

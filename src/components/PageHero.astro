@@ -1,0 +1,123 @@
+---
+// Opening block for every inner page: breadcrumbs, an H1 with one sentence per line, description,
+// calls to action, anything in the default slot (a notice), and an optional colour panel on its prints
+// on the right. Page.astro renders it from a page's `hero`; the legal pages and the 404 use it directly.
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import Button from "@/components/Button.astro";
+import Panel from "@/components/Panel.astro";
+import Prints from "@/components/Prints.astro";
+import TextLink from "@/components/TextLink.astro";
+import type { Link } from "@/lib/catalog";
+import type { Hero, HeroArt } from "@/lib/content-types";
+import { site } from "@/lib/site";
+
+type Props = Hero & {
+  /** Trail below Home. Left out on pages outside the site map, such as the 404. */
+  breadcrumbs?: Link[];
+  /** Printed as a collage: the drawing over an optional duotone photo cut-out. */
+  panel?: HeroArt;
+  /**
+   * Sibling pages on the breadcrumbs row, at the right in the same label style, such as the Open
+   * studio pages. The row then spans the full width, above the panel.
+   */
+  tabs?: { label: string; items: (Link & { current?: boolean })[] };
+};
+
+const {
+  breadcrumbs,
+  lead,
+  rest,
+  description,
+  primary = { href: site.bookingURL, label: "Book a call" },
+  secondary,
+  panel,
+  tabs,
+} = Astro.props;
+const titleId = "page-title";
+// First-screen content rises in reading order; the panel arrives with the description.
+let order = 0;
+const rise = () => `--i: ${order++}`;
+const crumbsOrder = breadcrumbs ? rise() : undefined;
+const titleOrder = rise();
+const panelOrder = `--i: ${order}`;
+const descriptionOrder = description ? rise() : undefined;
+const actionsOrder = primary || secondary ? rise() : undefined;
+const slotOrder = Astro.slots.has("default") ? rise() : undefined;
+---
+
+<section aria-labelledby={titleId} class="pt-12 pb-24 sm:pt-16 sm:pb-32">
+  {
+    breadcrumbs && tabs && (
+      <div class="rise mb-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2" style={crumbsOrder}>
+        <Breadcrumbs items={breadcrumbs} />
+        <nav aria-label={tabs.label}>
+          <ul class="flex flex-wrap items-center gap-x-4 type-label sm:gap-x-6" role="list">
+            {tabs.items.map((tab) => (
+              <li>
+                <a
+                  href={tab.href}
+                  aria-current={tab.current ? "page" : undefined}
+                  class:list={[
+                    "inline-flex min-h-10 items-center focus-ring link-fade",
+                    tab.current ? "text-ink" : "text-muted",
+                  ]}
+                >
+                  {tab.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    )
+  }
+  <div
+    class:list={[
+      "grid grid-cols-1 gap-12 lg:gap-16",
+      panel && "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center",
+    ]}
+  >
+    <div>
+      {
+        breadcrumbs && !tabs && (
+          <div class="rise mb-10" style={crumbsOrder}>
+            <Breadcrumbs items={breadcrumbs} />
+          </div>
+        )
+      }
+      <h1 id={titleId} class="rise max-w-3xl type-title" style={titleOrder}>
+        <span class="block">{lead}</span>
+        {rest && <span class="block">{rest}</span>}
+      </h1>
+      {
+        description && (
+          <p class="rise mt-8 max-w-xl type-lede text-muted" style={descriptionOrder}>
+            {description}
+          </p>
+        )
+      }
+      {
+        (primary || secondary) && (
+          <div class="rise mt-12 flex flex-wrap items-center gap-x-8 gap-y-4" style={actionsOrder}>
+            {primary && <Button href={primary.href}>{primary.label}</Button>}
+            {secondary && <TextLink href={secondary.href}>{secondary.label}</TextLink>}
+          </div>
+        )
+      }
+      {
+        slotOrder && (
+          <div class="rise mt-8" style={slotOrder}>
+            <slot />
+          </div>
+        )
+      }
+    </div>
+    {
+      panel && (
+        <Prints class="rise" style={panelOrder}>
+          <Panel drawing={panel.drawing} variant="collage" photo={panel.photo} priority class="aspect-panel" />
+        </Prints>
+      )
+    }
+  </div>
+</section>

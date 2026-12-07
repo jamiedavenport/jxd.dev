@@ -1,0 +1,32 @@
+---
+// Text link with a trailing chevron that nudges right on hover: the site's secondary call to action.
+// `md` sits beside a Button or ends a block; `sm` is for section and menu links. Links that leave the
+// site open in a new tab.
+import type { HTMLAttributes } from "astro/types";
+import Chevron from "@/components/Chevron.astro";
+import { newTabAttrs } from "@/lib/text";
+
+type Props = HTMLAttributes<"a"> & {
+  href: string;
+  size?: "sm" | "md";
+  /** `paper` for links on ink blocks: a white focus ring. */
+  tone?: "ink" | "paper";
+};
+
+const { href, size = "md", tone = "ink", class: className, ...attrs } = Astro.props;
+// Links that leave the site open in a new tab (newTabAttrs), unless the caller sets its own target.
+---
+
+<a
+  {...{ ...newTabAttrs(href), ...attrs }}
+  href={href}
+  class:list={[
+    "group inline-flex w-fit items-center font-medium focus-ring link-fade",
+    size === "md" ? "min-h-11 gap-1" : "min-h-10 gap-1 type-small",
+    tone === "paper" && "focus-visible:outline-white",
+    className,
+  ]}
+>
+  <slot />
+  <Chevron />
+</a>
