@@ -344,7 +344,7 @@ locals {
       },
       {
         title: "Kept up to date",
-        body: "A weekly check opens an issue with the new files when HashiCorp changes its grammars.",
+        body: "A weekly check opens a pull request when HashiCorp changes its grammars.",
       },
     ],
     language: "HCL",
