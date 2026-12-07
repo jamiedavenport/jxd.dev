@@ -198,6 +198,14 @@ export const tools = entriesOf("tools", [
     hue: "pink",
     photo: photos.notebook,
   },
+  {
+    slug: "orca-hcl",
+    name: "HCL for Orca",
+    summary: "Terraform and OpenTofu highlighting for the Orca editor.",
+    drawing: "declared",
+    hue: "purple",
+    photo: photos.laptop,
+  },
 ] as const satisfies readonly EntryData[]);
 
 export const stack = entriesOf("stack", [

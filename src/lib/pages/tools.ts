@@ -33,7 +33,7 @@ type ToolDetail = Omit<PageCopy, "hero"> & {
   /** The command to copy, and a label for its kind (an install or a first call). */
   command: string;
   /** A short real example, with the file name shown above it and its language for highlighting. */
-  example: { file: string; lang: "ts" | "sh"; code: string };
+  example: { file: string; lang: "ts" | "sh" | "terraform"; code: string };
   /** Facts beside the star count. */
   facts: Fact[];
   features: Point[];
@@ -283,6 +283,77 @@ console.log(data?.company_name); // "TESCO PLC"`,
       title: "Building on Companies House?",
       body: "We can build company search, KYC checks and due diligence workflows on top of this SDK. Tell us what you need.",
     },
+  },
+  "orca-hcl": {
+    title: "HCL for Orca: Terraform and OpenTofu syntax",
+    description:
+      "A free Orca plugin that highlights Terraform and OpenTofu files, .tofu included, and plain HCL, with the TextMate grammars HashiCorp publishes.",
+    hero: { lead: "HCL for Orca.", rest: "Infra code, in colour." },
+    pitch:
+      "Orca shows .tofu files as plain text. This plugin highlights them, along with .tf, .tfvars, test files, lock files and every other HCL file, using the TextMate grammars HashiCorp publishes.",
+    repo: "jxd-ltd/orca-hcl",
+    links: [
+      { href: "https://orca.dev/plugins/jxd-ltd.hcl?catalog=community", label: "Open in Orca" },
+    ],
+    command: "orca plugin install jxd-ltd.hcl --catalog community",
+    example: {
+      file: "main.tofu",
+      lang: "terraform",
+      code: `terraform {
+  encryption {
+    key_provider "pbkdf2" "state" {
+      passphrase = var.state_passphrase
+    }
+
+    method "aes_gcm" "state" {
+      keys = key_provider.pbkdf2.state
+    }
+
+    state {
+      method   = method.aes_gcm.state
+      enforced = true
+    }
+  }
+}
+
+locals {
+  buckets = { for region in var.regions : region => "\${local.prefix}-\${region}" }
+}`,
+    },
+    facts: [
+      { value: "2", label: "HashiCorp grammars" },
+      { value: "9", label: "File types" },
+      { value: "MPL-2.0", label: "Licence" },
+    ],
+    features: [
+      {
+        title: "OpenTofu files too",
+        body: ".tofu files get the same colours as .tf, encryption blocks included.",
+      },
+      {
+        title: "HashiCorp's own grammars",
+        body: "The TextMate grammars from hashicorp/syntax, unchanged.",
+      },
+      {
+        title: "Tests, locks and CLI config",
+        body: "Test files, mocks, .terraform.lock.hcl, .tofurc and every other .hcl file use the HCL grammar.",
+      },
+      {
+        title: "Nothing runs",
+        body: "The plugin is content only, so Orca installs it without asking for any access.",
+      },
+      {
+        title: "Kept up to date",
+        body: "A weekly check opens an issue with the new files when HashiCorp changes its grammars.",
+      },
+    ],
+    language: "HCL",
+    hire: {
+      title: "Building on infrastructure as code?",
+      body: "We keep every project's infrastructure in its repository, reviewed and deployed like the rest of the code. Tell us what you are building.",
+    },
+    notice:
+      "Terraform is a trademark of HashiCorp, Inc. OpenTofu® is a registered trademark of LF Projects, LLC. This plugin is not made or endorsed by either.",
   },
 };
 

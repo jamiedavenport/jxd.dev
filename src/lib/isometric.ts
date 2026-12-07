@@ -428,6 +428,21 @@ export const drawings = {
     ...box(2.6, 0.4, 1.2, 5, 6, 0.3, { accent: true }),
     ...[4, 5].flatMap((i) => box(0, 0, i * 0.4, 5, 6.4, 0.3, { hatch: 1 })),
   ]),
+  // HCL for Orca: a server declared as a dashed outline, beside the same server built, its top unit solid.
+  declared: fit([
+    ...box(0, 0, 0, 9, 4, 0.4, { hatch: 2 }),
+    ...box(0.8, 0.8, 0.4, 2.4, 2.4, 3.3, { dashed: true }),
+    link(
+      [
+        [3.6, 2, 2],
+        [5.2, 2, 2],
+      ],
+      true,
+    ),
+    ...[0, 1, 2].flatMap((i) =>
+      box(5.6, 0.8, 0.4 + i * 1.1, 2.4, 2.4, 1, i === 2 ? { accent: true } : { hatch: 3 }),
+    ),
+  ]),
 };
 
 export type DrawingName = keyof typeof drawings;
