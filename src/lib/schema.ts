@@ -165,6 +165,7 @@ export function pageGraph({ title, description, url, image, breadcrumbs, schema 
         description: site.description,
         slogan: site.tagline,
         founder: { "@id": schemaIds.founder },
+        sameAs: [site.githubURL],
         areaServed: "Worldwide",
         address: {
           "@type": "PostalAddress",

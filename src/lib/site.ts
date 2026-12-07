@@ -15,6 +15,7 @@ export const site = {
     "JXD is a London software consultancy. Experienced engineers build your product at AI speed, with the UX and quality AI alone misses.",
   email: "hello@jxd.dev",
   bookingURL: "https://cal.com/jamiedavenport/chat-with-jxd",
+  githubURL: "https://github.com/jxd-ltd",
   mark: "/images/jxd.svg",
   /** Where JXD works, as the footer, the about facts and the contact page print it. */
   location: "London and Leeds, working worldwide",
