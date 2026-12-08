@@ -1,8 +1,8 @@
 import { expect, test } from "./support/fixtures";
 import { builtPages } from "./support/page";
 
-// Each tool page shows the tool's GitHub stars (counted at build time) and its example as highlighted
-// code. The copy button beside the command copies it, says so, and resets.
+// Each tool page shows its example as highlighted code, and its GitHub stars (counted at build time)
+// only from 5 up. The copy button beside the command copies it, says so, and resets.
 const toolPages = builtPages.filter((path) => /^\/tools\/[^/]+\/$/.test(path));
 
 test("the build has tool pages", () => {
@@ -13,11 +13,16 @@ for (const path of toolPages) {
   test(`${path} shows stars and code`, async ({ page }) => {
     await page.goto(path);
     const main = page.locator("main");
-    // Either the Stars line ("166 stars on GitHub") or the "GitHub stars" fact, with a count.
+    // Any Stars line ("166 stars on GitHub") or "GitHub stars" fact shows a count of 5 or more.
     const text = (await main.textContent())?.replaceAll(/\s+/g, " ") ?? "";
-    expect(text, "a GitHub star count").toMatch(
-      /\d+(?:\.\d)?[kM]? stars? on GitHub|GitHub stars ?\d+(?:\.\d)?[kM]?/,
-    );
+    const counts = [
+      ...text.matchAll(/(\d+(?:\.\d)?[kM]?) stars? on GitHub|GitHub stars ?(\d+(?:\.\d)?[kM]?)/g),
+    ].map((match) => match[1] ?? match[2] ?? "");
+    for (const count of counts) {
+      const value =
+        Number.parseFloat(count) * (count.endsWith("M") ? 1e6 : count.endsWith("k") ? 1e3 : 1);
+      expect(value, `the star count "${count}"`).toBeGreaterThanOrEqual(5);
+    }
     const code = main.getByRole("group", { name: /example$/ }).locator("pre code");
     await expect(code).toBeVisible();
     await expect(code).not.toBeEmpty();

@@ -5,7 +5,7 @@
 import githubDark from "@shikijs/themes/github-dark";
 import { Code } from "astro:components";
 import TextLink from "@/components/TextLink.astro";
-import { formatCount, getStars } from "@/lib/github";
+import { formatCount, getShownStars } from "@/lib/github";
 import type { ToolPage } from "@/lib/pages/tools";
 
 type Props = {
@@ -21,7 +21,7 @@ const { tool, intro = true } = Astro.props;
 // GitHub's dark theme on the ink panel, and long lines wrap.
 // off-scale: a transparent editor background, a Shiki theme value, so the ink panel shows through.
 const theme = { ...githubDark, colors: { ...githubDark.colors, "editor.background": "#00000000" } };
-const stars = await getStars(tool.repo);
+const stars = await getShownStars(tool.repo);
 const facts = [
   ...(stars === undefined ? [] : [{ value: formatCount(stars), label: "GitHub stars" }]),
   ...tool.facts,

@@ -115,6 +115,15 @@ export function getStars(repo: Repo): Promise<number | undefined> {
   return stars;
 }
 
+/** Fewer stars than this reads as an empty project, so the count is left off the page. */
+const minShownStars = 5;
+
+/** The star count to print, or undefined when it is unknown or below `minShownStars`. */
+export async function getShownStars(repo: Repo): Promise<number | undefined> {
+  const stars = await getStars(repo);
+  return stars !== undefined && stars >= minShownStars ? stars : undefined;
+}
+
 /** The repository's page on GitHub. */
 export function githubURL(repo: Repo): string {
   return `https://github.com/${repo}`;
