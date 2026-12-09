@@ -1,4 +1,4 @@
-// The design scale from DESIGN.md, shared by the token check (scripts/check-tokens.ts) and the
+// The design scale from design/ (routed from DESIGN.md), shared by the token check (scripts/check-tokens.ts) and the
 // tokens page (src/lib/design-tokens.ts), so each step is written down once. Durations are read from
 // the `--duration-*` properties in src/styles/global.css. Plain TypeScript with no path aliases, so
 // the scripts can load it too.

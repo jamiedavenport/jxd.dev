@@ -1,4 +1,4 @@
-// Fails when a component, layout, page or stylesheet uses a value off the design scale in DESIGN.md:
+// Fails when a component, layout, page or stylesheet uses a value off the design scale in design/ (routed from DESIGN.md):
 // arbitrary values (`text-[22px]`, `mt-[37px]`, `bg-ink/[0.03]`), font sizes, leading, tracking and
 // weights outside the type scale, spacing steps, alpha steps, max widths, border widths, durations,
 // z-indexes, icon sizes and raw colours that are not on it.
@@ -52,7 +52,7 @@ type Rule = {
 
 const prefix = String.raw`(?<![\w-])(?:[\w-]+:)*`;
 // Tailwind's own colours. The site's colours are tokens; white is allowed for hairlines and outlines
-// on ink (DESIGN.md), black never is.
+// on ink (design/colour.md), black never is.
 const palette =
   "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|taupe|mauve|mist|olive";
 const rules: Rule[] = [
@@ -73,7 +73,7 @@ const rules: Rule[] = [
   {
     name: "font size",
     // Text takes a type role, never a bare size, leading or tracking, so each kind of text looks the
-    // same everywhere. The roles are the only type styles: DESIGN.md lists them.
+    // same everywhere. The roles are the only type styles: design/type.md lists them.
     pattern: new RegExp(
       String.raw`${prefix}(?:text-(?:xs|sm|base|lg|xl|[2-9]xl)|leading-[\w-]+|tracking-[\w-]+)(?![\w-])`,
       "g",
@@ -279,7 +279,7 @@ if (problems.length > 0) {
   console.error(`${problems.length} off-scale ${problems.length === 1 ? "value" : "values"}:\n`);
   console.error(problems.join("\n"));
   console.error(
-    "\nSee the scale in DESIGN.md. Mark a deliberate exception with an `off-scale:` comment.",
+    "\nSee the scale in design/ (routed from DESIGN.md). Mark a deliberate exception with an `off-scale:` comment.",
   );
   process.exit(1);
 }

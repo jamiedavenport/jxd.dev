@@ -1,8 +1,5 @@
-# Language
+# Claude Code
 
-- Write concise and direct copy.
-- Avoid em-dashes.
+@AGENTS.md
 
-# VCS
-
-- Commit and push directly to the `main` branch.
+Loads the agent instructions for this repository.

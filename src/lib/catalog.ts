@@ -28,7 +28,7 @@ export const sections = {
 
 export type Section = keyof typeof sections;
 
-/** Every link to the process page reads the same (DESIGN.md, "Copy"). */
+/** Every link to the process page reads the same (design/copy.md). */
 export const processLink: Link = { href: sections.process.href, label: "See how we work" };
 
 /** A section's own link, with its breadcrumb name. */

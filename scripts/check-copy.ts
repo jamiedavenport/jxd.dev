@@ -1,4 +1,4 @@
-// Checks the copy in a build against the writing rules in DESIGN.md ("Copy") and REBRAND.md section 4.
+// Checks the copy in a build against the writing rules in design/copy.md and REBRAND.md section 4.
 // Visible text (outside <code>, <pre>, <script>, <style> and attribute values) must have no em or en
 // dashes (except in the PolicyStack text on /privacy/ and /cookies/), no banned words and no retired
 // claims. Every Cal.com link must be the booking link, and nothing may link to jamiedavenport.me (the

@@ -1,33 +1,71 @@
-# Git
+# Agent instructions
 
-- Write conventional commit messages.
+How to work in the jxd.dev repository: tooling, checks, copy and where the design rules live.
 
-## Development
+## Git
 
-Use Bun for dependencies and scripts, with tooling versions managed by mise.
+Commit and push directly to the `main` branch. Write conventional commit messages.
 
-Linting and formatting use Oxfmt and type-aware Oxlint, matching `~/jamiedavenport.me`. Run `bun run format` and `bun run lint` to check, or their `:fix` variants to apply fixes. Do not add Prettier or ESLint. Keep `.astro` template formatting consistent manually; Oxfmt does not support these files.
+## Tooling
 
-After changes, run `bun run format`, `bun run lint`, `bun run check`, `bun run tokens`, `bun run build`, `bun run links`, `bun run copy` and, if you changed anything rendered or the tests, `bun run test:e2e`.
+Use Bun for dependencies and scripts, with tooling versions managed by mise. `md` comes from the global mise config.
 
-When starting the dev server, use background mode:
+Linting and formatting use Oxfmt and type-aware Oxlint, matching `~/jamiedavenport.me`. Run `bun run format` and `bun run lint` to check, or their `:fix` variants to apply fixes.
 
+- Do not add Prettier or ESLint.
+- Keep `.astro` template formatting consistent manually; Oxfmt does not support these files.
+
+## Checks
+
+```sh
+bun run format
+bun run lint
+bun run check
+bun run tokens
+bun run build
+bun run links
+bun run copy
+md
 ```
+
+Run these after every change. If you changed anything rendered or the tests, also run `bun run test:e2e`.
+
+## Dev server
+
+```sh
 astro dev --background
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Start the dev server in background mode. Manage it with `astro dev stop`, `astro dev status` and `astro dev logs`.
+
+## Markdown
+
+```sh
+md rules
+md --fix <path>
+```
+
+Every Markdown file follows the structure `md` checks, turned on by `md.toml`. Read `md rules` before writing Markdown, then format and check each file you change.
 
 ## Writing
 
-- Write as "we".
-- Page titles are two sentences, one per line, each 24 characters or fewer and ending in a full stop, question mark or exclamation mark (`tests/page-titles.spec.ts`).
-- Follow the copy rules in `DESIGN.md` ("Copy"). `bun run copy` checks the build for dashes, banned words and meta description length.
+Copy rules for every page. `bun run copy` checks the build for dashes, banned words and meta description length.
 
-## Documentation
+- Write as "we", in concise and direct copy.
+- Never use em or en dashes.
+- Page titles are two sentences, one per line, each 24 characters or fewer.
+- Each title sentence ends in a full stop, question mark or exclamation mark (`tests/page-titles.spec.ts`).
+- Follow the copy rules in `design/copy.md`.
 
-Before building or editing a page or component, read `DESIGN.md`: the tokens, hues, components and checks to use.
+## Design
 
-Design and copy feedback is general unless it names one page. When the owner asks for a change while looking at one page (heading colour, title length, panel depth, copy claims), apply it to every page and component with the same pattern, and write the rule into `DESIGN.md`.
+Before building or editing a page or component, read `DESIGN.md`. It routes to the tokens, hues, components and checks to use.
 
-Full documentation: https://docs.astro.build
+Design and copy feedback is general unless it names one page. When the owner asks for a change while looking at one page, apply it to every page and component with the same pattern.
+
+- Examples of such feedback: heading colour, title length, panel depth and copy claims.
+- Write the rule into the matching file in `design/`.
+
+## Astro
+
+Read the [Astro documentation](https://docs.astro.build) for framework questions.
