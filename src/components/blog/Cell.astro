@@ -1,7 +1,7 @@
 ---
-// A table cell in a blog post. Prose maps every Markdown `td` here. A cell that reads "Yes", "No" or
-// "Partly", optionally followed by a note ("No, every rule is configurable"), prints as a check, a cross
-// or a dash with the note under it, so the Markdown stays plain text. Any other cell prints as written.
+// A table cell in a blog post. Prose maps every Markdown `td` here. A cell that reads exactly "Yes",
+// "No" or "Partly" prints as a check, a cross or a dash, with the word for screen readers, so the
+// Markdown stays plain text. Icon cells carry no other text. Any other cell prints as written.
 import type { HTMLAttributes } from "astro/types";
 import Icon from "@/components/Icon.astro";
 
@@ -14,18 +14,15 @@ const marks = {
 } as const;
 
 const html = (await Astro.slots.render("default")).trim();
-const match = /^(Yes|No|Partly)(?:, ([\s\S]+))?$/.exec(html);
-const word = match?.[1] as keyof typeof marks | undefined;
-const note = match?.[2] ? match[2].charAt(0).toUpperCase() + match[2].slice(1) : undefined;
+const word = Object.hasOwn(marks, html) ? (html as keyof typeof marks) : undefined;
 ---
 
 {
   word ? (
     <td {...Astro.props}>
-      <span class="flex flex-col gap-1">
+      <span class="flex h-6 items-center">
         <Icon name={marks[word].icon} size={16} class={marks[word].tone} />
-        <span class="sr-only">{note ? `${word}.` : word}</span>
-        {note && <span set:html={note} />}
+        <span class="sr-only">{word}</span>
       </span>
     </td>
   ) : (

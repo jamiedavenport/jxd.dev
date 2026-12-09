@@ -7,10 +7,10 @@ How tables look on jxd.dev: fully ruled in prose, with icons for yes, no and par
 ```text
 | Feature            | md  | mdsmith                        |
 | ------------------ | --- | ------------------------------ |
-| One fixed shape    | Yes | No, every rule is configurable |
+| One fixed shape    | Yes | No                             |
 ```
 
-Tables in `Prose` are fully ruled, with a hairline round the table and between every cell. In blog posts, a cell that reads Yes, No or Partly prints as a check, a cross or a dash, with any note after the comma under it.
+Tables in `Prose` are fully ruled, with a hairline round the table and between every cell. In blog posts, a cell that reads Yes, No or Partly prints as a check, a cross or a dash. Icon cells carry no text: put any caveat in the paragraph after the table.
 
 ## How we chose it
 
