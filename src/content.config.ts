@@ -1,7 +1,7 @@
 // Content collections. Blog posts are MDX files in src/content/blog: `<slug>.mdx`, or
 // `<slug>/index.mdx` to keep a post's images beside it. The schema holds the site's copy rules, so a
 // post that breaks one fails the build with its file name (design/copy.md).
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { plainText } from "./lib/inline-code";
@@ -13,6 +13,21 @@ const titleSentence = z
   .trim()
   .max(24)
   .regex(/[.?!]$/, "ends in a full stop, question mark or exclamation mark");
+
+/** The people who write posts: one JSON file each in src/content/authors, named by their id. */
+const authors = defineCollection({
+  loader: glob({ base: "./src/content/authors", pattern: "*.json" }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string().trim().min(1),
+      role: z.string().trim().min(1),
+      /** A square photo, from src/assets/people. */
+      photo: image(),
+      photoAlt: z.string().trim().min(1),
+      /** Where the author lives online, for structured data. */
+      url: z.url(),
+    }),
+});
 
 const blog = defineCollection({
   loader: glob({
@@ -37,6 +52,8 @@ const blog = defineCollection({
       /** The two sentences of the page title, one per line. */
       lead: titleSentence,
       rest: titleSentence,
+      /** Who wrote it, by their id in src/content/authors, as they appear in the byline. */
+      authors: z.array(reference("authors")).min(1),
       publishedAt: z.coerce.date(),
       updatedAt: z.coerce.date().optional(),
       /** Drafts build in `astro dev` only. */
@@ -61,4 +78,4 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { blog };
+export const collections = { authors, blog };

@@ -28,10 +28,11 @@ The files that hold the site's pages, copy, layouts, styles and design system pa
 
 `/blog/` lists every post in the `blog` content collection, newest first. [design/adding.md](../design/adding.md) gives the steps to add a post.
 
-- `src/content.config.ts`: the collection and its schema. `src/content/blog/`: the posts, as MDX.
-- `src/lib/blog.ts`: the posts to build (no drafts in production), each post's address and the date format.
+- `src/content.config.ts`: the collections and their schemas. `src/content/blog/`: the posts, as MDX.
+- `src/content/authors/`: one JSON file per author, with their photo from `src/assets/people/`.
+- `src/lib/blog.ts`: the posts to build (no drafts in production), each post's address, dates and reading time.
 - `src/pages/blog/`: the hub, one page per post, and `rss.xml`, which `Layout` links from every page.
-- `src/components/blog/`: the code block and table each post's Markdown maps to.
+- `src/components/blog/`: the byline, and the code block, table and cell each post's Markdown maps to.
 - Retired posts from the earlier blog redirect to `/blog/` one by one in `public/_redirects`.
 
 ## Layouts

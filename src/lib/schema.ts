@@ -88,6 +88,9 @@ export function postSchema(post: {
   href: string;
   publishedAt: Date;
   updatedAt?: Date;
+  authors: { name: string; role: string; url: string }[];
+  /** Minutes to read. */
+  minutes: number;
 }): Node {
   const url = absoluteURL(post.href);
   return {
@@ -101,7 +104,13 @@ export function postSchema(post: {
     datePublished: post.publishedAt.toISOString(),
     dateModified: (post.updatedAt ?? post.publishedAt).toISOString(),
     inLanguage: "en-GB",
-    author: { "@id": schemaIds.founder },
+    // The founder already has a node on every page, so a post by them points to it.
+    author: post.authors.map((author) =>
+      author.name === site.author.name
+        ? { "@id": schemaIds.founder }
+        : { "@type": "Person", name: author.name, jobTitle: author.role, url: author.url },
+    ),
+    timeRequired: `PT${post.minutes}M`,
     publisher: { "@id": schemaIds.organization },
     isPartOf: { "@id": absoluteURL(`${sections.blog.href}#blog`) },
   };

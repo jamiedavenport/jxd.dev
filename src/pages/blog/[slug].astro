@@ -1,12 +1,13 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
-import { render } from "astro:content";
+import { getEntries, render } from "astro:content";
+import Byline from "@/components/blog/Byline.astro";
 import Cell from "@/components/blog/Cell.astro";
 import CodeBlock from "@/components/blog/CodeBlock.astro";
 import Table from "@/components/blog/Table.astro";
 import Prose from "@/components/Prose.astro";
 import Page from "@/layouts/Page.astro";
-import { formatDate, isoDate, postHref, posts } from "@/lib/blog";
+import { postHref, posts, readingMinutes } from "@/lib/blog";
 import { plainText } from "@/lib/inline-code";
 import { postSchema } from "@/lib/schema";
 
@@ -19,17 +20,27 @@ const { post } = Astro.props;
 const { title, description, lead, rest, publishedAt, updatedAt, drawing, contact } = post.data;
 const href = postHref(post);
 const { Content } = await render(post);
+const authors = await getEntries(post.data.authors);
+const minutes = readingMinutes(post.body);
 ---
 
 <Page
   section="blog"
   page={{ title, description, hero: { lead, rest, description, primary: false }, name: title, href, drawing }}
-  schema={[postSchema({ title, description: plainText(description), href, publishedAt, updatedAt })]}
+  schema={[
+    postSchema({
+      title,
+      description: plainText(description),
+      href,
+      publishedAt,
+      updatedAt,
+      authors: authors.map((author) => author.data),
+      minutes,
+    }),
+  ]}
   contact={contact ?? true}
 >
-  <p slot="hero" class="type-small text-muted">
-    <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>{updatedAt && <Fragment>, updated <time datetime={isoDate(updatedAt)}>{formatDate(updatedAt)}</time></Fragment>}
-  </p>
+  <Byline slot="hero" authors={authors} publishedAt={publishedAt} updatedAt={updatedAt} minutes={minutes} />
   <article class="pb-16 sm:pb-24">
     <Prose>
       <Content components={{ pre: CodeBlock, table: Table, td: Cell }} />

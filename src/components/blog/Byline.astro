@@ -1,0 +1,42 @@
+---
+// Who wrote a blog post, when, and how long it takes to read: each author's square photo, their names,
+// then the dates and reading time. It sits under the post's title, in the hero's slot.
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { formatDate, isoDate } from "@/lib/blog";
+
+type Props = {
+  authors: CollectionEntry<"authors">[];
+  publishedAt: Date;
+  updatedAt?: Date;
+  /** Minutes to read, from readingMinutes in src/lib/blog.ts. */
+  minutes: number;
+};
+
+const { authors, publishedAt, updatedAt, minutes } = Astro.props;
+const names = new Intl.ListFormat("en-GB", { type: "conjunction" }).format(
+  authors.map((author) => author.data.name),
+);
+---
+
+<div class="flex items-center gap-4 type-small">
+  <span class="flex shrink-0 gap-2">
+    {
+      authors.map((author) => (
+        <Image
+          src={author.data.photo}
+          alt={author.data.photoAlt}
+          widths={[96, 144]}
+          sizes="48px"
+          class="size-12 object-cover outline-1 -outline-offset-1 outline-ink/10"
+        />
+      ))
+    }
+  </span>
+  <span>
+    <span class="block font-medium">{names}</span>
+    <span class="block text-muted">
+      <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>{updatedAt && <Fragment>, updated <time datetime={isoDate(updatedAt)}>{formatDate(updatedAt)}</time></Fragment>} · {minutes} min read
+    </span>
+  </span>
+</div>

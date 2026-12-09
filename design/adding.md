@@ -36,14 +36,22 @@ src/content/blog/<slug>/index.mdx   a post with its images beside it
 
 A post is an MDX file in the `blog` collection ([src/content.config.ts](../src/content.config.ts)). Its slug is its address under `/blog/`.
 
-- Front matter: `title`, `description` (120 to 160 characters), `lead`, `rest`, `publishedAt` and a `drawing` for the hero panel.
+- Front matter: `title`, `description` (120 to 160 characters), `lead`, `rest`, `authors`, `publishedAt` and a `drawing`.
 - `lead` and `rest` follow the page title rule in [copy.md](copy.md). The build fails on a post that breaks it.
 - Optional: `updatedAt`, and `draft: true` to build the post in `astro dev` only.
 - Optional: `contact` (`lead`, `rest`, `body`) for a closing call to action in the post's own words.
+- `authors` lists ids from `src/content/authors/`. A new author is a JSON file there with a square photo in `src/assets/people/`.
+- The byline under the title shows each author's photo and name, the dates and the reading time, counted at 230 words a minute.
 - Backticks in `description` print as inline code in the hero and lists, and drop out of the metadata.
 - The hub, the homepage's latest posts, the feed, the sitemap, the share card and structured data update themselves.
+
+## Writing a blog post
+
+The body of a post is Markdown, and these parts print in the site's style. Format the file when you finish.
+
 - Write in `##` and `###` headings, paragraphs, lists, tables, links and code fences. Code wraps on an ink block.
 - A code block's bar shows its language, or the fence's `title="..."`. Show a command as `$ command` in a `Terminal` block.
+- A table cell that reads Yes, No or Partly prints as an icon ([tables.md](tables.md)).
 - Run `bun run format:fix` after writing a post: Oxfmt formats MDX.
 
 ## A component
