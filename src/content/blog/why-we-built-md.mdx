@@ -60,7 +60,9 @@ So we built `md`. It checks every Markdown file in a repository against one stru
 | Files of at most 10 sections and 300 lines                                   | A longer file covers more than one topic, so it gets split.                  |
 | Link text that describes the page                                            | An agent knows where a link goes before it follows it.                       |
 
-The numbers are what we found works for us, and they may change. What matters is that they are the same everywhere. An agent that has read one of our files knows where to look in every other one, and so do we.
+The numbers are what we found works for us, and they may change. What matters is that they are the same everywhere.
+
+That sameness is what saves time. In any of our repositories, the first paragraph of a file says what it is for, the headings list every topic in it, and a command or example sits in the block right under its heading. An agent opening a doc it has never seen knows where to look before it reads a word. So do we, when we switch from client work to an internal tool and back.
 
 `md --fix` formats a file in place before checking it. It only ever changes layout, never words, so a diff always shows a change in content.
 
@@ -110,6 +112,8 @@ That is also why we chose Rust. Agents use the compiler to write safe code fast:
 
 The result is under 2,000 lines of Rust. The test fixtures are the specification: 36 error cases and 8 formatting cases, each compared with the tool's output byte for byte.
 
+That makes the tool easy to grow. When we spot something we don't like in our docs, it becomes a test case: the file as it is, and the error or output we want instead. An agent works on `md` until the case passes, and from then on the rule applies to every file in every repository.
+
 ## Why not an existing tool?
 
 | Feature                                    | md  | mdsmith | Doc indexes | markdownlint |
@@ -122,7 +126,7 @@ The result is under 2,000 lines of Rust. The test fixtures are the specification
 
 We looked. [mdsmith](https://github.com/jeduden/mdsmith) is the closest, and it does far more than `md` in other directions. Doc indexes such as [docs-list](https://github.com/steipete/agent-scripts) and [docmap](https://github.com/paleo/alignfirst) help agents find files, and [markdownlint](https://github.com/DavidAnson/markdownlint) checks style.
 
-Each would have given us most of what we wanted. `md` gives us all of it, and it grows with whatever we need next. It is made for our repositories and is not published yet. Everything here is enough to build your own.
+Each would have given us most of what we wanted. `md` gives us all of it, and it grows with whatever we need next.
 
 ## Build the tools AI needs
 
@@ -131,3 +135,5 @@ Agents are only as good as what steers them, and most of what steers them is sti
 It also compounds. `md` keeps our docs in shape. Better docs make agents better at building the next tool, and that tool keeps something else in shape. Each turn lifts every project we work on, ours and our clients'.
 
 That is where we think the effort should go: building the tools AI needs to build tools. When an agent keeps getting something wrong, a longer instruction is the weak fix. A tool that makes the mistake impossible is the strong one.
+
+`md` is built for us. Its rules are our rules, and it is not open source yet. If this post gets enough interest, we'll look at making it more flexible and opening it up for everyone. Until then, everything here is enough to build your own.
