@@ -1,0 +1,23 @@
+// The product events jxd.dev sends to Borough. Run `bh generate` after a change, then
+// `bh sync --app jxd` before the code that sends it ships.
+syntax = "proto3";
+
+// Someone followed a link to another site.
+message OutboundLinkClicked {
+  // The other site's host, such as `github.com`.
+  string host = 1;
+}
+
+// Someone chose a way to get in touch.
+message ContactClicked {
+  Channel channel = 1;
+}
+
+// How someone got in touch.
+enum Channel {
+  CHANNEL_UNSPECIFIED = 0;
+  // The Cal.com booking link.
+  CHANNEL_BOOKING = 1;
+  // A mailto link to our email address.
+  CHANNEL_EMAIL = 2;
+}

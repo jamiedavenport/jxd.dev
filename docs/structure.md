@@ -40,6 +40,7 @@ The files that hold the site's pages, copy, layouts, styles and design system pa
 `src/layouts/` holds the page skeletons. Every page renders inside `Layout`.
 
 - `Layout.astro`: shared document, metadata, analytics, and the framed column with `SiteHeader` and `SiteFooter`.
+- `Layout.astro` starts OpenPanel, and Borough from `src/lib/telemetry.ts`, in production builds only.
 - Pass `Layout` the bare page title; it adds " | JXD".
 - `Page.astro`: an inner page. It renders `Layout`, the `PageHero` from the page's `hero` and breadcrumbs.
 - `Page.astro` then renders the page's sections and the closing call to action. Sections use `Section.astro`.

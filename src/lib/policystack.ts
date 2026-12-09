@@ -14,6 +14,12 @@ export default defineConfig({
     collected: {
       "Contact information": ["Name", "Email address", "Message contents"],
       "Usage data": ["IP address", "Pages requested"],
+      "Analytics data": [
+        "Random visitor ID",
+        "Pages viewed and links followed",
+        "Referring site and campaign tags",
+        "Country, browser, operating system and device type",
+      ],
     },
     context: {
       "Contact information": {
@@ -26,6 +32,12 @@ export default defineConfig({
         purpose: "To operate the site securely and diagnose problems",
         lawfulBasis: LegalBases.LegitimateInterests,
         retention: "30 days",
+        provision: Voluntary("None. The site works without it."),
+      },
+      "Analytics data": {
+        purpose: "To understand how the site is used and improve it",
+        lawfulBasis: LegalBases.LegitimateInterests,
+        retention: "2 years",
         provision: Voluntary("None. The site works without it."),
       },
     },
@@ -49,16 +61,19 @@ export default defineConfig({
   cookies: {
     used: {
       essential: true,
-      analytics: false,
+      analytics: true,
       functional: false,
       marketing: false,
     },
     context: {
       essential: { lawfulBasis: LegalBases.LegalObligation },
-      analytics: { lawfulBasis: LegalBases.Consent },
+      analytics: { lawfulBasis: LegalBases.LegitimateInterests },
       functional: { lawfulBasis: LegalBases.Consent },
       marketing: { lawfulBasis: LegalBases.Consent },
     },
   },
+  trackingTechnologies: [
+    "Local storage, set by Borough: borough.visitor holds a random visitor ID, so we count a returning visitor once, and borough.session holds the current visit, which ends after 30 minutes without activity. A browser that sends Global Privacy Control gets neither.",
+  ],
   automatedDecisionMaking: [],
 });

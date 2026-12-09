@@ -1,4 +1,5 @@
 // @ts-check
+import { execSync } from "node:child_process";
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
@@ -7,6 +8,9 @@ import mdx from "@astrojs/mdx";
 import ogImages from "./src/integrations/og-images/index.ts";
 import { site } from "./src/lib/site.ts";
 import { codeTheme, codeTitle } from "./src/lib/code-theme.ts";
+
+// The commit the browser sends to Borough, which bh sync uploads the source maps for.
+const commit = process.env.BOROUGH_COMMIT ?? execSync("git rev-parse HEAD").toString().trim();
 
 // https://astro.build/config
 export default defineConfig({
@@ -30,5 +34,8 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    define: { "import.meta.env.BOROUGH_COMMIT": JSON.stringify(commit) },
+    // Maps sit beside their scripts in dist for bh sync. public/.assetsignore keeps them off the site.
+    build: { sourcemap: "hidden" },
   },
 });

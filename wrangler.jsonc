@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jxd-dev",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-09-07",
   // The site is served only on its own domains: no workers.dev address and no preview URLs.
   "workers_dev": false,
@@ -17,6 +18,18 @@
   ],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
+    // Only Borough's route starts the Worker. Every page and file is served as a static asset.
+    "run_worker_first": ["/borough/*"],
+  },
+  // Borough files records under this environment. Workers have no NODE_ENV, so without it every
+  // record would be filed as local. .dev.vars sets local for wrangler dev.
+  "vars": {
+    "BOROUGH_ENV": "production",
+  },
+  // The key Borough's route sends with, set with `wrangler secret put BOROUGH_KEY`.
+  "secrets": {
+    "required": ["BOROUGH_KEY"],
   },
 }

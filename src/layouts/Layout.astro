@@ -163,6 +163,7 @@ const structuredData = pageGraph({
     </div>
     <script>
       import { OpenPanel } from "@openpanel/web";
+      import { startTelemetry } from "@/lib/telemetry";
 
       if (import.meta.env.DEV) {
         // Pages without React islands lack the Fast Refresh preamble the dev React build expects.
@@ -183,6 +184,7 @@ const structuredData = pageGraph({
           trackOutgoingLinks: true,
         });
         Object.assign(window, { op });
+        startTelemetry();
       }
     </script>
   </body>

@@ -1,0 +1,2 @@
+# Source maps hold the site's source. bh sync uploads them to Borough; Cloudflare never serves them.
+*.map

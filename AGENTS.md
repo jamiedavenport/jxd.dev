@@ -22,6 +22,7 @@ bun run format
 bun run lint
 bun run check
 bun run tokens
+bun run telemetry
 bun run build
 bun run links
 bun run copy
@@ -69,3 +70,18 @@ Design and copy feedback is general unless it names one page. When the owner ask
 ## Astro
 
 Read the [Astro documentation](https://docs.astro.build) for framework questions.
+
+[//]: # "borough:start"
+
+## When something breaks
+
+This repo's programs record their requests, queries, errors and logs in Borough. When a test fails, something errors or crashes, or you are asked why something happened, look at the records with `bh` before guessing.
+
+The `borough` skill, in `.agents/skills/borough/SKILL.md`, has the rules and the commands.
+
+- After a local run: `bh telemetry tail --env local --trace last --app jxd`.
+- For problems in every environment: `bh telemetry problems --env all --app jxd`.
+- Records from a laptop are `local`, and every command shows `production` unless given `--env`.
+- `bh agents install` wrote this section. Running it again replaces it.
+
+[//]: # "borough:end"

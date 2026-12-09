@@ -9,6 +9,8 @@
         "@astrojs/react": "6.0.5",
         "@astrojs/rss": "^4.0.20",
         "@astrojs/sitemap": "^3.7.4",
+        "@boroughjs/server": "0.1.0",
+        "@boroughjs/web": "0.1.0",
         "@lucide/astro": "^1.88.0",
         "@openpanel/web": "1.4.1",
         "@policystack/react": "^1.1.0",
@@ -126,6 +128,10 @@
     "@babel/traverse": ["@babel/traverse@7.29.12", "", { "dependencies": { "@babel/code-frame": "^7.29.7", "@babel/generator": "^7.29.12", "@babel/helper-globals": "^7.29.7", "@babel/parser": "^7.29.12", "@babel/template": "^7.29.7", "@babel/types": "^7.29.11", "debug": "^4.3.1" } }, "sha512-MscXe/NAZcOkYEsRajHZFt3ynsb22PUi6CTrp5U7+RYycR9By84mn9mFN54YgfITiqK4hFx3Ju3tZSyzfpS5ew=="],
 
     "@babel/types": ["@babel/types@7.29.11", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.11", "@babel/helper-validator-identifier": "^7.29.7" } }, "sha512-WCsemW40Cpc6gouC1SrY6PBaZ+oLRlEVY9XBvZBI7il/HyUrb2nJ505wE1MHEFyDZNnrWDEuy4jL50WVHfTTSQ=="],
+
+    "@boroughjs/server": ["@boroughjs/server@0.1.0", "", { "dependencies": { "@boroughjs/web": "0.1.0" } }, "sha512-3MKWpb/wCeBUe2UNmR4r4XPktU9inTld73g+R+XYxmLX1Qb426v+hrRv1KKHijy5grq77RQEuOxyiLQLQMQItw=="],
+
+    "@boroughjs/web": ["@boroughjs/web@0.1.0", "", {}, "sha512-31csr+8djFXDpXMdiB5CUGw/whpxIE7dyjSP0VxdzpnjQ7u9qHOkY0XKuBLVAW2JKaYtkVcwh+3NunGAU7nZeA=="],
 
     "@bruits/satteri-android-arm64": ["@bruits/satteri-android-arm64@0.11.7", "", { "os": "android", "cpu": "arm64" }, "sha512-ej+1rIKs+yb6/OtcIe1SO22OXjJV0qqUopl5VNZF8Sqc/Pj4m1DXoqBQsPxW5OUYYiDUymIy6hnnn8M78VYk2w=="],
 

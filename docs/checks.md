@@ -37,7 +37,7 @@ bunx playwright show-report
 
 Install the browser once, run the tests, and open the last report, as above. They serve the build on port 4400 with `scripts/serve.ts`, which follows the same redirect, trailing slash and 404 rules as Cloudflare.
 
-Set `E2E_PORT` to serve on another port. Every test blocks OpenPanel, through `tests/support/fixtures.ts`. The tests cover the items below.
+Set `E2E_PORT` to serve on another port. Every test blocks OpenPanel and answers Borough's route itself, through `tests/support/fixtures.ts`. The tests cover the items below.
 
 - The header menus: mouse, touch, keyboard and reduced motion.
 - The phone menu, and no horizontal scroll at 375px on every sitemap page.
@@ -46,3 +46,4 @@ Set `E2E_PORT` to serve on another port. Every test blocks OpenPanel, through `t
 - The skip link, the contact page links, and the weight of the custom icons against Lucide.
 - Tool pages: no star count under 5, the highlighted example and the copy button.
 - The 404 page and `_redirects` statuses.
+- Borough: a page view as `jxd/web`, contact clicks by channel and outbound links by host.

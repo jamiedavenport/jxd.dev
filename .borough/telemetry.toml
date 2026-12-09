@@ -1,0 +1,5 @@
+# Borough's settings for jxd.dev. `bh sync --app jxd` sends them, with the events and views.
+
+# The browser build's source maps, beside their scripts in dist/_astro, for the app jxd/web.
+[symbols.web]
+maps = "dist"

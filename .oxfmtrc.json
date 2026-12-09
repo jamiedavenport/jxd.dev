@@ -5,6 +5,7 @@
     "dist-*/**",
     ".astro/**",
     ".wrangler/**",
+    "worker/worker-configuration.d.ts",
     "playwright-report/**",
     "test-results/**",
     "bun.lock",
