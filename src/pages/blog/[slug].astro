@@ -39,6 +39,7 @@ const minutes = readingMinutes(post.body);
     }),
   ]}
   contact={contact ?? true}
+  article={{ publishedAt, updatedAt, authors: authors.map((author) => author.data), minutes }}
 >
   <Byline slot="hero" authors={authors} publishedAt={publishedAt} updatedAt={updatedAt} minutes={minutes} />
   <article class="pb-16 sm:pb-24">

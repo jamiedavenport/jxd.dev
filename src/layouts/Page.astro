@@ -11,7 +11,7 @@ import { sections, trail, type Section } from "@/lib/catalog";
 import type { HeroArt, PageCopy } from "@/lib/content-types";
 import type { Hue } from "@/lib/hues";
 
-type Props = Pick<ComponentProps<typeof Layout>, "noindex" | "schema"> & {
+type Props = Pick<ComponentProps<typeof Layout>, "noindex" | "schema" | "article"> & {
   /** The catalog section the page sits in: its breadcrumb and, unless the page has one, its hue. */
   section: Section;
   /**

@@ -27,6 +27,17 @@ type Props = {
   schema?: Record<string, unknown>[];
   /** The page's riso ink: its panels and the footer skyline print in it. Red when not set. */
   hue?: Hue;
+  /**
+   * A blog post: social sites then treat the page as an article, with its dates, authors, section
+   * and reading time.
+   */
+  article?: {
+    publishedAt: Date;
+    updatedAt?: Date;
+    authors: { name: string; url: string }[];
+    /** Minutes to read. */
+    minutes: number;
+  };
 };
 
 const {
@@ -36,6 +47,7 @@ const {
   breadcrumbs,
   schema = [],
   hue,
+  article,
 } = Astro.props;
 
 // Metadata is plain text: backticks that mark code in the copy are dropped.
@@ -79,7 +91,25 @@ const structuredData = pageGraph({
       <>
         <link rel="canonical" href={canonicalURL} />
         <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content={article ? "article" : "website"} />
+        {article && (
+          <>
+            <meta property="article:published_time" content={article.publishedAt.toISOString()} />
+            <meta
+              property="article:modified_time"
+              content={(article.updatedAt ?? article.publishedAt).toISOString()}
+            />
+            {article.authors.map((author) => (
+              <meta property="article:author" content={author.url} />
+            ))}
+            <meta property="article:section" content="Blog" />
+            <meta name="author" content={article.authors.map((author) => author.name).join(", ")} />
+            <meta name="twitter:label1" content="Written by" />
+            <meta name="twitter:data1" content={article.authors.map((author) => author.name).join(", ")} />
+            <meta name="twitter:label2" content="Reading time" />
+            <meta name="twitter:data2" content={`${article.minutes} min read`} />
+          </>
+        )}
         <meta property="og:site_name" content={site.name} />
         <meta property="og:locale" content="en_GB" />
         <meta property="og:title" content={fullTitle} />
