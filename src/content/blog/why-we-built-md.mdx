@@ -1,30 +1,36 @@
 ---
 title: "Why we built our own Markdown checker for AI agents"
-description: "Agents read our Markdown first and we review it most. Rules in AGENTS.md could not keep it in shape, so we built md, a Rust checker with one fixed structure."
+description: "Markdown now steers our agents and is where we spend our day. Rules in `AGENTS.md` could not keep it in shape, so we built `md`, a Markdown checker in Rust."
 lead: "Prompts are suggestions."
 rest: "Tools are rules."
 publishedAt: 2026-12-09
 draft: true
 drawing: "page"
+contact:
+  lead: "Need tools like this?"
+  rest: "We build them with your team."
+  body: "We turn the rules your agents keep breaking into checks that run on every change."
 ---
 
-We write less code by hand than we did a year ago. Agents write more of it, and we spend more of our time on what steers them: AGENTS.md files, skills, design docs and plans. That is all Markdown.
+We don't write code by hand any more. Agents write it, and we spend our time on what steers them: `AGENTS.md` files, skills, design docs, plans and the public docs for our open source tools. All of it is Markdown.
 
-So Markdown matters twice. It is the first thing an agent reads before it touches a project, and it is where we now spend more of our own time. A messy design doc used to slow down one engineer. Now it slows down every agent that loads it, and every person reviewing what those agents did.
+So Markdown matters twice. It is the first thing an agent reads before it touches a project. It is also where we now spend more of our own time.
+
+As we write this, eight agents are running, mostly on their own. They need good docs to work from. We need to catch up on what they did without staying up all night reading it.
 
 ## Rules alone did not hold
 
-We work across a lot of projects, internal and external. We wanted every one of them to follow the same strict structure, one that suits how we work.
+We work across a lot of projects: internal tools and client work. We wanted every one of them to follow the same strict structure, one that suits how we work. One structure also makes it easier for us to switch between projects, because every doc reads the same way.
 
-Rules in our agent instructions did not cut it on their own. An agent follows a rule most of the time, and most of the time is not good enough for a structure every project depends on.
+We started with rules in `AGENTS.md`. They did not cut it on their own. An agent follows a rule most of the time, and most of the time is not good enough for a structure every project depends on.
 
-Thoughtworks put [agent instruction bloat](https://www.thoughtworks.com/radar/techniques/agent-instruction-bloat) on its Technology Radar for the same reason: instruction files grow long, contradict themselves and go stale. A study from ETH Zurich found that [context files add over 20% to inference cost](https://arxiv.org/abs/2602.11988) while rarely helping. Long docs that agents half follow are the worst of both.
+Thoughtworks put [agent instruction bloat](https://www.thoughtworks.com/radar/techniques/agent-instruction-bloat) on its Technology Radar for the same reason: instruction files grow long, contradict themselves and go stale. A study from ETH Zurich found that [context files add over 20% to inference cost](https://arxiv.org/abs/2602.11988) while rarely helping.
 
-The lesson we took: an instruction to an agent is a suggestion. A check that fails is a rule. If a rule can be checked by code, we check it with code.
+The lesson we took goes beyond Markdown. If something can be enforced deterministically, it should be. An instruction to an agent is a suggestion. A check that fails is a rule.
 
 ## One shape for every file
 
-```markdown
+```markdown title="The shape of every file"
 # Title
 
 One summary paragraph of at most 200 characters.
@@ -40,39 +46,43 @@ One required paragraph.
 - An optional bullet list of at most 10 items.
 ```
 
-So we built `md`. It checks every Markdown file in a repository against one structure, the one above, and there is nothing to configure. The same shape holds in an AGENTS.md, a skill, a README and a design doc.
+So we built `md`. It checks every Markdown file in a repository against one structure, the one above, and there is nothing to configure. The same shape holds in an `AGENTS.md`, a skill, a README and a design doc.
 
-The limits are deliberate:
+| Rule                                                                         | Why it matters to us                                                         |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| One `#` title, then a summary of at most 200 characters                      | The opening says whether this is the file you need, for an agent and for us. |
+| Headings stop at `##`, at most 50 characters                                 | The headings alone read as a table of contents.                              |
+| Each section: an optional code block or table, a paragraph, an optional list | Every section reads the same way, so nobody hunts for the point.             |
+| Paragraphs of at most 300 characters                                         | Long paragraphs are where instructions get lost.                             |
+| Lists of at most 10 items, with no nesting                                   | It forces the agent to prioritise.                                           |
+| Tables of at most 5 columns and 20 rows                                      | They stay readable in a terminal and on a phone.                             |
+| Files of at most 10 sections and 300 lines                                   | A longer file covers more than one topic, so it gets split.                  |
+| Link text that describes the page                                            | An agent knows where a link goes before it follows it.                       |
 
-- One `#` title, then a summary of at most 200 characters.
-- Headings stop at `##` and run to 50 characters at most.
-- Each section is an optional code block or table, one or two paragraphs, then an optional bullet list.
-- Paragraphs run to 300 characters, list items to 150, and lists to 10 items with no nesting.
-- Tables stay within 5 columns and 20 rows. Files stay within 10 sections and 300 lines.
-- Link text describes the page and is never the address itself.
-
-None of these numbers is magic. What matters is that they are the same everywhere. An agent that has read one of our files knows where to look in every other one, and so do we.
+The numbers are what we found works for us, and they may change. What matters is that they are the same everywhere. An agent that has read one of our files knows where to look in every other one, and so do we.
 
 `md --fix` formats a file in place before checking it. It only ever changes layout, never words, so a diff always shows a change in content.
 
-## Errors that teach
+## Rules first, then checks
 
-```text
-notes.md:5:1 heading-length: The heading is 58 characters. The limit is 50.
-  hint: Shorten it to the words a reader scans for, and move the detail into the paragraph below. Short headings let a reader scan every section at once.
-notes.md:9:1 section-shape: Section "Setup steps for installing the tool on a new machine today" contains a numbered list. Sections may only contain one code block or table, paragraphs and one bullet list.
-  hint: Use a bullet list instead. One list style makes every list read the same way.
+`md rules` prints every rule with the reason for it. Our agent instructions ask agents to read it before they write any Markdown, and a model that knows why a list should be short writes a better list than one that only knows the number. `md rules` builds its output from the same source files as the checks, so the description and the behaviour cannot drift apart.
+
+When an agent skips the rules, the checks catch it:
+
+```text title="Terminal"
+$ md AGENTS.md
+AGENTS.md:9:1 list-length: The list has 14 items. The limit is 10.
+  hint: Keep the items that matter most, and merge or cut the rest. The limit forces you to prioritise, and a reader can take in 10 items at once.
 ```
 
-Every error says what is wrong, how to fix it and why the rule exists. That last part is for the agent. A model that knows why a heading should be short makes a better edit than one that only knows the number.
-
-`md rules` prints every rule with its reason. It builds that output from the same source files as the checks, so the description and the behaviour cannot drift apart.
+Every error says what is wrong, how to fix it and why the rule exists. The reason is there for the agent, so it cuts the right four items instead of any four.
 
 A Claude Code hook runs `md --fix` after every edit to a Markdown file. When problems remain, the hook blocks the agent and hands it the errors, and the agent fixes the file before it moves on. Nobody has to remember the rules, us included.
 
-## Finding the right file
+## A shape we can build on
 
-```text
+```text title="Terminal"
+$ md list design
 design/adding.md
 Adding pages, components and photos
 The steps to add a page in a section, a blog post, a component or a photo. Icons have their own steps in icons.md.
@@ -82,30 +92,24 @@ Cards and grids
 The props and rules for cards, card grids, points, rows, checklists, facts and plan callouts. components.md says which one to use.
 ```
 
-Because every file has a title and a short summary, `md list` can print an index of a whole repository in one call. Our agent instructions tell agents to run it before they search. The output above is from this site's design docs.
+Because every file has the same structure, we can process our Markdown and be sure of the shape of the data. `md list` is the first example. Every file has a title and a short summary, so it prints an index of a whole repository in one call, and agents use it to find the right doc, much as they find a skill by its description. The output above is from this site's design docs.
 
-Other doc indexes read their summaries from YAML front matter. Ours lives in the body, as the first paragraph. The text an agent uses to pick a file is the same text a person reads when they open it, so the two never disagree.
+The summary lives in the body, as the first paragraph, not in front matter. The text an agent uses to pick a file is the same text a person reads when they open it.
 
-## Moving a repository over
+## Built with AI on open source
 
-`md install` prints a prompt for an agent: turn `md` on, format everything, then restructure each file without dropping any content. Files that outgrow the limits get split by topic, with a routing table pointing to each new file.
+A tool like this is worth building for one team because of two things: AI and the open source ecosystems around it. Agents wrote `md` with us, and the hard parts already existed as crates.
 
-We moved our own setup first: 104 Markdown files in our tooling repository, in one change. `md install` is what we learned from that, written down for the next agent. On this site, a 373-line DESIGN.md became a 76-line routing table and 12 topic files, one each for colour, type, layout, components and the rest.
+That is also why we chose Rust. Agents use the compiler to write safe code fast: it catches their mistakes before we ever see them. And we already use [Oxlint](https://oxc.rs/docs/guide/usage/linter) and [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) from the Oxc project on our TypeScript, so we know how well its building blocks work.
 
-## Built on crates that already existed
-
-`md` is under 2,000 lines of Rust, because the hard parts were already written:
-
-- [oxc-markdown-parser](https://github.com/oxc-project/oxc-markdown-parser) from the Oxc project gives a typed syntax tree that keeps exact source positions, which is what lets the formatter change layout without touching words.
+- [oxc-markdown-parser](https://github.com/oxc-project/oxc-markdown-parser), also from Oxc, gives a typed syntax tree with exact source positions. That is what lets the formatter change layout without touching words.
 - [ignore](https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore), from ripgrep, walks the repository and skips everything Git ignores.
 - [clap](https://crates.io/crates/clap) handles the command line, and [toml](https://crates.io/crates/toml) reads the project file.
 - [trycmd](https://crates.io/crates/trycmd) and [datatest-stable](https://crates.io/crates/datatest-stable) run the tests.
 
-The test fixtures are the specification. There are 36 error cases and 8 formatting cases, and each one is compared with the tool's output byte for byte. A new rule starts as a fixture.
+The result is under 2,000 lines of Rust. The test fixtures are the specification: 36 error cases and 8 formatting cases, each compared with the tool's output byte for byte.
 
 ## Why not an existing tool?
-
-We looked. Several good tools cover parts of this, and one covers far more than `md` does.
 
 | Feature                                    | md            | mdsmith                        | Doc indexes       | markdownlint                 |
 | ------------------------------------------ | ------------- | ------------------------------ | ----------------- | ---------------------------- |
@@ -115,16 +119,14 @@ We looked. Several good tools cover parts of this, and one covers far more than 
 | Summary index                              | From the body | From front matter              | From front matter | No                           |
 | Length limits on paragraphs and list items | Yes           | Partly, mostly opt-in          | No                | No                           |
 
-[mdsmith](https://github.com/jeduden/mdsmith) is the closest. It has schemas for each kind of file, cross-file link checks, generated tables of contents and a language server. If you want a configurable system for a large docs site, start there. [docs-list](https://github.com/steipete/agent-scripts), [docmap](https://github.com/paleo/alignfirst) and [docgarden](https://github.com/jesse-black/docgarden) build indexes for agents from front matter. [markdownlint](https://github.com/DavidAnson/markdownlint) checks style and syntax.
+We looked. [mdsmith](https://github.com/jeduden/mdsmith) is the closest, and it does far more than `md` in other directions. Doc indexes such as [docs-list](https://github.com/steipete/agent-scripts) and [docmap](https://github.com/paleo/alignfirst) help agents find files, and [markdownlint](https://github.com/DavidAnson/markdownlint) checks style.
 
-docgarden's README says it well: "It handles the parts that can be done deterministically, so agents can spend their context on work that actually requires judgment."
-
-None of them gave us the combination we needed: one shape we never have to configure per project, errors that carry their reasons, and a hook that does not let the agent move on. So we built it. `md` is made for our repositories and is not published yet. Everything above is enough to build your own.
+Each would have given us most of what we wanted. `md` gives us all of it, and it grows with whatever we need next. It is made for our repositories and is not published yet. Everything here is enough to build your own.
 
 ## Build the tools AI needs
 
-The bigger point goes beyond Markdown. Agents are only as good as what steers them, and most of what steers them is still checked by hope. Every rule we turn into a tool stops being something an agent might forget.
+Agents are only as good as what steers them, and most of what steers them is still a suggestion. Every rule we turn into a tool stops being something an agent might forget.
 
-It also compounds. `md` keeps our docs in shape. Better docs make agents better at the next tool, and that tool keeps something else in shape. Each turn of that loop lifts every project we work on, ours and our clients'.
+It also compounds. `md` keeps our docs in shape. Better docs make agents better at building the next tool, and that tool keeps something else in shape. Each turn lifts every project we work on, ours and our clients'.
 
-We think that is where the effort should go: building the tools AI needs to build tools. When an agent keeps getting something wrong, a longer instruction is the weak fix. A tool that makes the mistake impossible is the strong one.
+That is where we think the effort should go: building the tools AI needs to build tools. When an agent keeps getting something wrong, a longer instruction is the weak fix. A tool that makes the mistake impossible is the strong one.
