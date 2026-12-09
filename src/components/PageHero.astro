@@ -4,6 +4,7 @@
 // on the right. Page.astro renders it from a page's `hero`; the legal pages and the 404 use it directly.
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import Button from "@/components/Button.astro";
+import CodeText from "@/components/CodeText.astro";
 import Panel from "@/components/Panel.astro";
 import Prints from "@/components/Prints.astro";
 import TextLink from "@/components/TextLink.astro";
@@ -92,7 +93,7 @@ const slotOrder = Astro.slots.has("default") ? rise() : undefined;
       {
         description && (
           <p class="rise mt-8 max-w-xl type-lede text-muted" style={descriptionOrder}>
-            {description}
+            <CodeText text={description} />
           </p>
         )
       }

@@ -48,9 +48,7 @@
   }
 
   & :not(pre) > code {
-    font-size: 0.875em;
-    background: --alpha(var(--color-ink) / 3%);
-    padding: 0.15em 0.3em;
+    @apply code-inline;
   }
 
   & :where(table) {

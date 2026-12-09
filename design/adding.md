@@ -39,8 +39,11 @@ A post is an MDX file in the `blog` collection ([src/content.config.ts](../src/c
 - Front matter: `title`, `description` (120 to 160 characters), `lead`, `rest`, `publishedAt` and a `drawing` for the hero panel.
 - `lead` and `rest` follow the page title rule in [copy.md](copy.md). The build fails on a post that breaks it.
 - Optional: `updatedAt`, and `draft: true` to build the post in `astro dev` only.
-- The hub, the RSS feed, the sitemap, the share card and the BlogPosting structured data update themselves.
+- Optional: `contact` (`lead`, `rest`, `body`) for a closing call to action in the post's own words.
+- Backticks in `description` print as inline code in the hero and lists, and drop out of the metadata.
+- The hub, the homepage's latest posts, the feed, the sitemap, the share card and structured data update themselves.
 - Write in `##` and `###` headings, paragraphs, lists, tables, links and code fences. Code wraps on an ink block.
+- A code block's bar shows its language, or the fence's `title="..."`. Show a command as `$ command` in a `Terminal` block.
 - Run `bun run format:fix` after writing a post: Oxfmt formats MDX.
 
 ## A component

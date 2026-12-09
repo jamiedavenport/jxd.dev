@@ -39,5 +39,6 @@ The start promise and the places we name read the same everywhere.
 
 Punctuation stays plain, and every page has its own meta description.
 
-- Straight apostrophes and quotes in copy (`it's`, not `it’s`).
+- Straight apostrophes and quotes in copy (`it's`, not `it’s`). Blog posts keep them too: smartypants is off.
+- Backticks mark code in a description, as in "we built `md`". `CodeText` prints the span as inline code.
 - Meta descriptions are 120 to 160 characters and unique to the page.

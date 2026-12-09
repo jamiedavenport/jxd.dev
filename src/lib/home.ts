@@ -87,6 +87,11 @@ export const openSource = {
   rest: "Open source, and the first proof of how we build.",
 };
 
+export const latestPosts = {
+  lead: "From our blog.",
+  rest: "What we learn building with agents.",
+};
+
 export const about = {
   lead: "Who we are.",
   rest: "Ex-founders who build like it is our own product.",

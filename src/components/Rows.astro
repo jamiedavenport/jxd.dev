@@ -4,6 +4,7 @@
 // A `note` sits in a last column on the right, such as a step's outcome. Give an item an `href` to
 // make its whole row a link, with a chevron.
 import Chevron from "@/components/Chevron.astro";
+import CodeText from "@/components/CodeText.astro";
 
 type Props = {
   items: readonly { label?: string; title: string; body: string; note?: string; href?: string }[];
@@ -45,7 +46,9 @@ const columns = (item: Props["items"][number]) =>
               <span class="hidden md:block" aria-hidden="true" />
             )}
             <Title class:list={["type-item", item.href && "group-fade"]}>{item.title}</Title>
-            <Body class="type-body text-muted">{item.body}</Body>
+            <Body class="type-body text-muted">
+              <CodeText text={item.body} />
+            </Body>
             {item.note && <span class="type-small text-muted md:text-right">{item.note}</span>}
             {item.href && (
               <span class="hidden text-muted md:block">

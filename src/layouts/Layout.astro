@@ -8,6 +8,7 @@ import { sections, type Link } from "@/lib/catalog";
 import { tokenHex } from "@/lib/colour";
 import type { Hue } from "@/lib/hues";
 import { ogCard, ogImagePath } from "@/lib/og";
+import { plainText } from "@/lib/inline-code";
 import { pageGraph } from "@/lib/schema";
 import { site } from "@/lib/site";
 import globalCss from "@/styles/global.css?raw";
@@ -30,13 +31,15 @@ type Props = {
 
 const {
   title,
-  description = site.description,
+  description: copy = site.description,
   noindex = false,
   breadcrumbs,
   schema = [],
   hue,
 } = Astro.props;
 
+// Metadata is plain text: backticks that mark code in the copy are dropped.
+const description = plainText(copy);
 // The browser chrome matches the page: --color-paper from global.css, as hex for older browsers.
 const themeColor = tokenHex(globalCss, "--color-paper");
 const withSite = `${title} | ${site.name}`;

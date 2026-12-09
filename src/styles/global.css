@@ -425,6 +425,15 @@
     20px 20px;
 }
 
+/* Code inside a line of copy: prose, a post's description or a list row. Monospace at 0.875em of the
+   text around it, on a 3% ink tint. */
+@utility code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: --alpha(var(--color-ink) / 3%);
+  padding: 0.15em 0.3em;
+}
+
 /* Links and controls. focus-ring: a 2px ink outline 2px out; add focus-visible:-outline-offset-2 for
    rows and focus-visible:outline-white on ink. link-fade: the link fades to 70% on hover.
    group-fade: the same fade, when the enclosing link (.group) is hovered. */

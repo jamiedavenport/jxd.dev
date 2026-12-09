@@ -3,6 +3,7 @@ import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { postHref, posts } from "@/lib/blog";
 import { sections } from "@/lib/catalog";
+import { plainText } from "@/lib/inline-code";
 import { hubs } from "@/lib/pages/hubs";
 import { site } from "@/lib/site";
 
@@ -14,7 +15,7 @@ export async function GET(context: APIContext) {
     site: new URL(sections.blog.href, context.site ?? site.url).href,
     items: (await posts()).map((post) => ({
       title: post.data.title,
-      description: post.data.description,
+      description: plainText(post.data.description),
       pubDate: post.data.publishedAt,
       link: postHref(post),
     })),

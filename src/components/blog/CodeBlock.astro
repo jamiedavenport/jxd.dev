@@ -1,15 +1,53 @@
 ---
-// A highlighted code block in a blog post, on an ink block like the tool examples. Prose maps every
-// Markdown code fence here; Shiki highlights it with the transparent theme in src/lib/code-theme.ts and
-// wraps long lines, so code never scrolls sideways.
+// A highlighted code block in a blog post, on an ink block like the tool examples: a bar with the
+// fence's `title="…"` (or its language) and a copy button, then the code. Prose maps every Markdown
+// code fence here; Shiki highlights it with the transparent theme in src/lib/code-theme.ts and wraps
+// long lines, so code never scrolls sideways.
 import type { HTMLAttributes } from "astro/types";
 
-type Props = HTMLAttributes<"pre">;
+type Props = HTMLAttributes<"pre"> & { "data-language"?: string; "data-title"?: string };
+
+const { "data-title": title, ...pre } = Astro.props;
+const languages: Record<string, string> = {
+  sh: "Terminal",
+  bash: "Terminal",
+  shell: "Terminal",
+  text: "Output",
+  plaintext: "Output",
+  markdown: "Markdown",
+  md: "Markdown",
+  mdx: "MDX",
+  toml: "TOML",
+  json: "JSON",
+  yaml: "YAML",
+  ts: "TypeScript",
+  typescript: "TypeScript",
+  js: "JavaScript",
+  javascript: "JavaScript",
+  rust: "Rust",
+  astro: "Astro",
+};
+const language = pre["data-language"] ?? "text";
+const label = title ?? languages[language] ?? language;
 ---
 
-<div class="code my-8 riso p-6 type-code">
-  <pre {...Astro.props}><slot /></pre>
-</div>
+<figure class="code not-prose my-8 riso" data-code-block>
+  <figcaption class="flex items-center justify-between gap-3 border-b border-line pl-6">
+    <span class="type-label text-muted">{label}</span>
+    <button
+      type="button"
+      data-copy-code
+      aria-label={`Copy the ${label} code`}
+      class="min-h-11 w-20 shrink-0 touch-manipulation type-small text-muted select-none focus-ring link-fade focus-visible:outline-white focus-visible:-outline-offset-2"
+    >
+      <span data-copy-label>Copy</span>
+    </button>
+  </figcaption>
+  <div class="p-6 type-code">
+    <pre {...pre}><slot /></pre>
+  </div>
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</figure>
 
 <style>
   .code pre {
@@ -21,3 +59,31 @@ type Props = HTMLAttributes<"pre">;
     line-height: inherit;
   }
 </style>
+
+<script>
+  for (const block of document.querySelectorAll<HTMLElement>("[data-code-block]")) {
+    const button = block.querySelector<HTMLButtonElement>("[data-copy-code]");
+    const label = block.querySelector<HTMLElement>("[data-copy-label]");
+    const status = block.querySelector<HTMLElement>("[data-copy-status]");
+    let timer: number | undefined;
+    const show = (text: string, announcement: string) => {
+      if (label) {
+        label.textContent = text;
+      }
+      if (status) {
+        status.textContent = announcement;
+      }
+    };
+    button?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(block.querySelector("pre")?.textContent ?? "");
+        show("Copied", "Code copied");
+      } catch {
+        show("Failed", "Copy failed");
+      }
+      window.clearTimeout(timer);
+      // Clear the announcement too, so the next copy is announced again.
+      timer = window.setTimeout(() => show("Copy", ""), 1600);
+    });
+  }
+</script>

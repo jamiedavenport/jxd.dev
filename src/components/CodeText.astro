@@ -1,0 +1,11 @@
+---
+// A line of copy where `backticks` mark code, such as a post's description: each span prints as
+// inline code (`code-inline`), the rest as plain text. Metadata reads the same copy through plainText.
+import { codeSpans } from "@/lib/inline-code";
+
+type Props = { text: string };
+
+const { text } = Astro.props;
+---
+
+{codeSpans(text).map((span) => (span.code ? <code class="code-inline">{span.value}</code> : span.value))}

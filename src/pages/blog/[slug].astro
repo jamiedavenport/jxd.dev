@@ -6,6 +6,7 @@ import Table from "@/components/blog/Table.astro";
 import Prose from "@/components/Prose.astro";
 import Page from "@/layouts/Page.astro";
 import { formatDate, isoDate, postHref, posts } from "@/lib/blog";
+import { plainText } from "@/lib/inline-code";
 import { postSchema } from "@/lib/schema";
 
 export const getStaticPaths = (async () =>
@@ -14,7 +15,7 @@ export const getStaticPaths = (async () =>
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { post } = Astro.props;
-const { title, description, lead, rest, publishedAt, updatedAt, drawing } = post.data;
+const { title, description, lead, rest, publishedAt, updatedAt, drawing, contact } = post.data;
 const href = postHref(post);
 const { Content } = await render(post);
 ---
@@ -22,7 +23,8 @@ const { Content } = await render(post);
 <Page
   section="blog"
   page={{ title, description, hero: { lead, rest, description, primary: false }, name: title, href, drawing }}
-  schema={[postSchema({ title, description, href, publishedAt, updatedAt })]}
+  schema={[postSchema({ title, description: plainText(description), href, publishedAt, updatedAt })]}
+  contact={contact ?? true}
 >
   <p slot="hero" class="type-small text-muted">
     <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>{updatedAt && <Fragment>, updated <time datetime={isoDate(updatedAt)}>{formatDate(updatedAt)}</time></Fragment>}
