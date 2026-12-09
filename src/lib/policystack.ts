@@ -8,7 +8,7 @@ export default defineConfig({
     address: "London, United Kingdom",
     contact: { email: site.email },
   },
-  effectiveDate: "2026-07-12",
+  effectiveDate: "2026-12-09",
   jurisdictions: ["uk", "eea"],
   data: {
     collected: {
@@ -40,6 +40,10 @@ export default defineConfig({
       name: "OpenPanel",
       purpose: "Cookieless website analytics",
       policyUrl: "https://openpanel.dev/privacy",
+    },
+    {
+      name: "Borough",
+      purpose: "Telemetry and analytics, at borough.dev",
     },
   ],
   cookies: {
