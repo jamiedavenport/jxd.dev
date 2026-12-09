@@ -111,13 +111,13 @@ The result is under 2,000 lines of Rust. The test fixtures are the specification
 
 ## Why not an existing tool?
 
-| Feature                                    | md            | mdsmith                        | Doc indexes       | markdownlint                 |
-| ------------------------------------------ | ------------- | ------------------------------ | ----------------- | ---------------------------- |
-| One fixed shape, no config                 | Yes           | No, every rule is configurable | No                | No                           |
-| Fix and reason on every error              | Yes           | No                             | No                | No, reasons live in the docs |
-| Hook that blocks the agent                 | Yes           | No, its hook never blocks      | No                | No                           |
-| Summary index                              | From the body | From front matter              | From front matter | No                           |
-| Length limits on paragraphs and list items | Yes           | Partly, mostly opt-in          | No                | No                           |
+| Feature                                    | md  | mdsmith                        | Doc indexes            | markdownlint                 |
+| ------------------------------------------ | --- | ------------------------------ | ---------------------- | ---------------------------- |
+| One fixed shape, no config                 | Yes | No, every rule is configurable | No                     | No                           |
+| Fix and reason on every error              | Yes | No                             | No                     | No, reasons live in the docs |
+| Hook that blocks the agent                 | Yes | No, its hook never blocks      | No                     | No                           |
+| Summary index from the file body           | Yes | No, reads front matter         | No, reads front matter | No                           |
+| Length limits on paragraphs and list items | Yes | Partly, mostly opt-in          | No                     | No                           |
 
 We looked. [mdsmith](https://github.com/jeduden/mdsmith) is the closest, and it does far more than `md` in other directions. Doc indexes such as [docs-list](https://github.com/steipete/agent-scripts) and [docmap](https://github.com/paleo/alignfirst) help agents find files, and [markdownlint](https://github.com/DavidAnson/markdownlint) checks style.
 

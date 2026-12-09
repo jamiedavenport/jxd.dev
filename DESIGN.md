@@ -14,6 +14,7 @@ Spacing scale, grids, measures, markers      design/layout.md
 Durations, easing and reduced motion         design/motion.md
 Focus rings, tap targets and stacking        design/focus.md
 Which component, and each component's API    design/components.md
+Tables in prose and yes or no icons          design/tables.md
 Cards, grids, rows, checklists and facts     design/cards.md
 Icons, and how to add one                    design/icons.md
 Voice, numbers, ranges, meta descriptions    design/copy.md

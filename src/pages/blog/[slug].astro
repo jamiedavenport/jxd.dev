@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
+import Cell from "@/components/blog/Cell.astro";
 import CodeBlock from "@/components/blog/CodeBlock.astro";
 import Table from "@/components/blog/Table.astro";
 import Prose from "@/components/Prose.astro";
@@ -31,7 +32,7 @@ const { Content } = await render(post);
   </p>
   <article class="pb-16 sm:pb-24">
     <Prose>
-      <Content components={{ pre: CodeBlock, table: Table }} />
+      <Content components={{ pre: CodeBlock, table: Table, td: Cell }} />
     </Prose>
   </article>
 </Page>

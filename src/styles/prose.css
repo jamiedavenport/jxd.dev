@@ -51,7 +51,24 @@
     @apply code-inline;
   }
 
+  /* Tables are fully ruled: a hairline round the table and between every cell, with even padding on
+     every side (the typography plugin drops the outer padding, which only suits open tables). Separate
+     borders keep every line inside the table, so a ScrollRegion never clips the outer edge. */
   & :where(table) {
     overflow-wrap: normal;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-top: 1px solid var(--color-line);
+    border-left: 1px solid var(--color-line);
+  }
+
+  & :where(th, td) {
+    border-right: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+
+  & :is(thead th, tbody td, tfoot td) {
+    padding: 0.75em 1em;
   }
 }
