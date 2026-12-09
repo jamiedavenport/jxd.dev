@@ -21,6 +21,7 @@ export const sections = {
   tools: { label: "Open source tools", href: "/tools/", hue: "green" },
   stack: { label: "Our stack", href: "/stack/", hue: "purple" },
   studio: { label: "Open studio", href: "/studio/", hue: "pink" },
+  blog: { label: "Blog", href: "/blog/", hue: "blue" },
   process: { label: "How we work", href: "/process/", hue: "red" },
   pricing: { label: "Pricing", href: "/pricing/", hue: "red" },
   contact: { label: "Contact", href: "/contact/", hue: "red" },
@@ -390,6 +391,12 @@ export const menus: Menu[] = [
         hue: sections.studio.hue,
         icon: "compass",
       },
+      {
+        ...linkTo("blog"),
+        description: "What we learn building with AI agents.",
+        hue: sections.blog.hue,
+        icon: "notebook",
+      },
     ],
   },
   {
@@ -429,7 +436,7 @@ export const footerColumns: { title: string; links: Link[] }[] = [
   },
   {
     title: "Resources",
-    links: (["tools", "stack", "studio"] as const).map(linkTo),
+    links: (["tools", "stack", "studio", "blog"] as const).map(linkTo),
   },
 ];
 

@@ -1,0 +1,23 @@
+---
+// A highlighted code block in a blog post, on an ink block like the tool examples. Prose maps every
+// Markdown code fence here; Shiki highlights it with the transparent theme in src/lib/code-theme.ts and
+// wraps long lines, so code never scrolls sideways.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"pre">;
+---
+
+<div class="code my-8 riso p-6 type-code">
+  <pre {...Astro.props}><slot /></pre>
+</div>
+
+<style>
+  .code pre {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: inherit;
+    line-height: inherit;
+  }
+</style>

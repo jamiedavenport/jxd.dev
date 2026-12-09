@@ -24,7 +24,7 @@ These break the quiet page: space between things, each set shown once, and reada
 - A border between sections, or a vertical line.
 - Code that scrolls sideways or prints without highlighting.
 - Code on an ink panel uses `<Code wrap>` with the GitHub Dark theme on a transparent background (`ToolShowcase`).
-- There are no code blocks in prose.
+- Code blocks in prose appear only in blog posts, on an ink block through `blog/CodeBlock.astro`.
 
 ## Type, hover and copy
 

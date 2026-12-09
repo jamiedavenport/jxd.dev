@@ -18,7 +18,19 @@ test("a renamed page redirects permanently", async ({ request }) => {
 });
 
 test("a hidden section redirects temporarily", async ({ request }) => {
-  const response = await request.get("/blog/", { maxRedirects: 0 });
+  const response = await request.get("/work/", { maxRedirects: 0 });
   expect(response.status()).toBe(302);
   expect(response.headers().location).toBe("/services/");
+});
+
+test("a post from the earlier blog redirects to the blog", async ({ request }) => {
+  const response = await request.get("/blog/start-on-bun/", { maxRedirects: 0 });
+  expect(response.status()).toBe(302);
+  expect(response.headers().location).toBe("/blog/");
+});
+
+test("the old feed address redirects to the blog feed", async ({ request }) => {
+  const response = await request.get("/rss.xml", { maxRedirects: 0 });
+  expect(response.status()).toBe(301);
+  expect(response.headers().location).toBe("/blog/rss.xml");
 });

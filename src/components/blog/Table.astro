@@ -1,0 +1,12 @@
+---
+// A table in a blog post, in a ScrollRegion, so a wide table scrolls on its own and the page never
+// does. Prose maps every Markdown table here.
+import type { HTMLAttributes } from "astro/types";
+import ScrollRegion from "@/components/ScrollRegion.astro";
+
+type Props = HTMLAttributes<"table">;
+---
+
+<ScrollRegion aria-label="Table" class="my-8">
+  <table {...Astro.props} class="my-0"><slot /></table>
+</ScrollRegion>

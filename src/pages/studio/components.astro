@@ -10,6 +10,7 @@ import EntryGrid from "@/components/EntryGrid.astro";
 import Faq from "@/components/home/Faq.astro";
 import Icon from "@/components/Icon.astro";
 import Panel from "@/components/Panel.astro";
+import Rows from "@/components/Rows.astro";
 import Section from "@/components/Section.astro";
 import TextLink from "@/components/TextLink.astro";
 import Page from "@/layouts/Page.astro";
@@ -37,6 +38,7 @@ const documented = [
   "components/EntryGrid.astro",
   "components/Panel.astro",
   "components/home/Faq.astro",
+  "components/Rows.astro",
 ];
 const missing = shown.filter((path) => !documented.includes(path));
 if (missing.length > 0) {
@@ -127,6 +129,17 @@ const panel = [
   { kind: "case", name: "variant", label: "Variant", options: optionsOf(["riso", "collage"]) },
   { kind: "attr", name: "hue", label: "Hue", attribute: "data-hue", value: "red", options: optionsOf(hues) },
 ] satisfies Control[];
+
+const rows = [
+  { kind: "case", name: "label", label: "Label", options: optionsOf(["date", "none"]) },
+  { kind: "case", name: "end", label: "End", options: optionsOf(["none", "note", "link"]) },
+  { kind: "count", name: "items", label: "Items", options: [1, 2, 3], value: 3, target: "li" },
+] satisfies Control[];
+const rowItems = [
+  { label: "Week 1", title: "Discovery", body: "We meet your team and map what to build first.", note: "A plan you sign off" },
+  { label: "Week 2", title: "First release", body: "The first change goes live, behind a flag if it needs one.", note: "Code in production" },
+  { label: "Week 3", title: "Weekly demos", body: "Every week ends with a demo of what shipped.", note: "A demo every Friday" },
+];
 
 const faqControls = [
   { kind: "text", name: "lead", label: "Lead", value: faq.lead, target: "h2", template: "{lead} {rest}" },
@@ -263,6 +276,28 @@ const faqControls = [
               ) : (
                 <Panel drawing={values.drawing as DrawingName} class="aspect-panel" />
               )}
+            </div>
+          ))}
+        </Playground>
+      </ComponentDoc>
+    )
+  }
+
+  {
+    has("Rows") && (
+      <ComponentDoc path="components/Rows.astro">
+        <Playground name="Rows" controls={rows} align="start">
+          {combinations(rows).map(({ key, values, first }) => (
+            <div data-case={key} hidden={!first} class="w-full">
+              <Rows
+                items={rowItems.map((item) => ({
+                  title: item.title,
+                  body: item.body,
+                  label: values.label === "date" ? item.label : undefined,
+                  note: values.end === "note" ? item.note : undefined,
+                  href: values.end === "link" ? sections.process.href : undefined,
+                }))}
+              />
             </div>
           ))}
         </Playground>

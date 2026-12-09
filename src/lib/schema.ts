@@ -1,7 +1,7 @@
 // schema.org structured data. Layout.astro emits the site-wide graph from `pageGraph` (WebSite, the
 // ProfessionalService that stands for JXD, its founder, WebPage and BreadcrumbList); pages add their
 // own nodes through its `schema` prop, built here, and link back to JXD by @id.
-import type { Link } from "@/lib/catalog";
+import { sections, type Link } from "@/lib/catalog";
 import { githubURL, type Repo } from "@/lib/github";
 import { ogImagePath } from "@/lib/og";
 import { servicePages, type ServicePage } from "@/lib/pages/services";
@@ -78,6 +78,45 @@ export function toolSchema(tool: {
     codeRepository: githubURL(tool.repo),
     programmingLanguage: tool.language,
     author: { "@id": schemaIds.organization },
+  };
+}
+
+/** A blog post, written by the founder and published by JXD. */
+export function postSchema(post: {
+  title: string;
+  description: string;
+  href: string;
+  publishedAt: Date;
+  updatedAt?: Date;
+}): Node {
+  const url = absoluteURL(post.href);
+  return {
+    "@type": "BlogPosting",
+    "@id": `${url}#post`,
+    headline: post.title,
+    description: post.description,
+    url,
+    mainEntityOfPage: { "@id": `${url}#webpage` },
+    image: absoluteURL(ogImagePath(post.href)),
+    datePublished: post.publishedAt.toISOString(),
+    dateModified: (post.updatedAt ?? post.publishedAt).toISOString(),
+    inLanguage: "en-GB",
+    author: { "@id": schemaIds.founder },
+    publisher: { "@id": schemaIds.organization },
+    isPartOf: { "@id": absoluteURL(`${sections.blog.href}#blog`) },
+  };
+}
+
+/** The blog itself, on its hub, listing every post by @id. */
+export function blogSchema(posts: { href: string }[]): Node {
+  return {
+    "@type": "Blog",
+    "@id": absoluteURL(`${sections.blog.href}#blog`),
+    name: `${site.name} blog`,
+    url: absoluteURL(sections.blog.href),
+    inLanguage: "en-GB",
+    publisher: { "@id": schemaIds.organization },
+    blogPost: posts.map((post) => ({ "@id": `${absoluteURL(post.href)}#post` })),
   };
 }
 

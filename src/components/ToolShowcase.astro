@@ -2,9 +2,9 @@
 // One open source tool at a glance: its name and pitch, a command to copy, its GitHub stars and key
 // facts in a small grid, and links, beside a real example on an ink panel. Used for the featured tool
 // on the homepage and at the top of each tool's page.
-import githubDark from "@shikijs/themes/github-dark";
 import { Code } from "astro:components";
 import TextLink from "@/components/TextLink.astro";
+import { codeTheme } from "@/lib/code-theme";
 import { formatCount, getShownStars } from "@/lib/github";
 import type { ToolPage } from "@/lib/pages/tools";
 
@@ -18,9 +18,6 @@ type Props = {
 };
 
 const { tool, intro = true } = Astro.props;
-// GitHub's dark theme on the ink panel, and long lines wrap.
-// off-scale: a transparent editor background, a Shiki theme value, so the ink panel shows through.
-const theme = { ...githubDark, colors: { ...githubDark.colors, "editor.background": "#00000000" } };
 const stars = await getShownStars(tool.repo);
 const facts = [
   ...(stars === undefined ? [] : [{ value: formatCount(stars), label: "GitHub stars" }]),
@@ -93,7 +90,7 @@ const links = intro ? [...tool.links, tool.github] : tool.links.slice(1);
         {tool.example.file}
       </p>
       <div class="code p-6 type-code" aria-label={`${tool.name} example`} role="group">
-        <Code code={tool.example.code} lang={tool.example.lang} theme={theme} wrap />
+        <Code code={tool.example.code} lang={tool.example.lang} theme={codeTheme} wrap />
       </div>
     </div>
   </article>

@@ -1,0 +1,27 @@
+---
+import Rows from "@/components/Rows.astro";
+import Section from "@/components/Section.astro";
+import Page from "@/layouts/Page.astro";
+import { formatDate, postHref, posts } from "@/lib/blog";
+import { hubs } from "@/lib/pages/hubs";
+import { blogSchema } from "@/lib/schema";
+
+const items = (await posts()).map((post) => ({
+  label: formatDate(post.data.publishedAt),
+  title: post.data.title,
+  body: post.data.description,
+  href: postHref(post),
+}));
+---
+
+<Page section="blog" page={hubs.blog} schema={[blogSchema(items)]}>
+  <Section titleId="posts-title" lead="Every post." rest="Newest first.">
+    {
+      items.length > 0 ? (
+        <Rows items={items} />
+      ) : (
+        <p class="max-w-prose type-body text-muted">Our first post is on its way. Follow by RSS to get it.</p>
+      )
+    }
+  </Section>
+</Page>

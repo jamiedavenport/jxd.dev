@@ -1,6 +1,6 @@
 # Adding pages, components and photos
 
-The steps to add a page in a section, a component or a photo. Icons have their own steps in [icons.md](icons.md).
+The steps to add a page in a section, a blog post, a component or a photo. Icons have their own steps in [icons.md](icons.md).
 
 ## A page in a section
 
@@ -26,6 +26,22 @@ These steps follow the ones above, in order. Most of the wiring is automatic onc
 - Add structured data with a helper from [src/lib/schema.ts](../src/lib/schema.ts) through `Page`'s `schema` prop.
 - The Open Graph card is automatic: the og-images integration draws it after `bun run build`.
 - It draws the card from the title, `<body data-hue>` and the first panel's drawing. It does not exist in `bun run dev`.
+
+## A blog post
+
+```text
+src/content/blog/<slug>.mdx         a post with no images
+src/content/blog/<slug>/index.mdx   a post with its images beside it
+```
+
+A post is an MDX file in the `blog` collection ([src/content.config.ts](../src/content.config.ts)). Its slug is its address under `/blog/`.
+
+- Front matter: `title`, `description` (120 to 160 characters), `lead`, `rest`, `publishedAt` and a `drawing` for the hero panel.
+- `lead` and `rest` follow the page title rule in [copy.md](copy.md). The build fails on a post that breaks it.
+- Optional: `updatedAt`, and `draft: true` to build the post in `astro dev` only.
+- The hub, the RSS feed, the sitemap, the share card and the BlogPosting structured data update themselves.
+- Write in `##` and `###` headings, paragraphs, lists, tables, links and code fences. Code wraps on an ink block.
+- Run `bun run format:fix` after writing a post: Oxfmt formats MDX.
 
 ## A component
 

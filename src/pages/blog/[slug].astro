@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { render } from "astro:content";
+import CodeBlock from "@/components/blog/CodeBlock.astro";
+import Table from "@/components/blog/Table.astro";
+import Prose from "@/components/Prose.astro";
+import Page from "@/layouts/Page.astro";
+import { formatDate, isoDate, postHref, posts } from "@/lib/blog";
+import { postSchema } from "@/lib/schema";
+
+export const getStaticPaths = (async () =>
+  (await posts()).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props;
+const { title, description, lead, rest, publishedAt, updatedAt, drawing } = post.data;
+const href = postHref(post);
+const { Content } = await render(post);
+---
+
+<Page
+  section="blog"
+  page={{ title, description, hero: { lead, rest, description, primary: false }, name: title, href, drawing }}
+  schema={[postSchema({ title, description, href, publishedAt, updatedAt })]}
+>
+  <p slot="hero" class="type-small text-muted">
+    <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>{updatedAt && <Fragment>, updated <time datetime={isoDate(updatedAt)}>{formatDate(updatedAt)}</time></Fragment>}
+  </p>
+  <article class="pb-16 sm:pb-24">
+    <Prose>
+      <Content components={{ pre: CodeBlock, table: Table }} />
+    </Prose>
+  </article>
+</Page>

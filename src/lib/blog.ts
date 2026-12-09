@@ -1,0 +1,28 @@
+// Blog posts from the `blog` collection (src/content.config.ts), shared by the hub, the post pages
+// and the feed.
+import { getCollection, type CollectionEntry } from "astro:content";
+import { sections } from "@/lib/catalog";
+
+export type Post = CollectionEntry<"blog">;
+
+/** Every post to build, newest first. Drafts are left out of production builds. */
+export async function posts(): Promise<Post[]> {
+  const entries = await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft);
+  return entries.toSorted((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+}
+
+/** A post's own page. */
+export const postHref = (post: Post) => `${sections.blog.href}${post.id}/`;
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** A date as the site prints it: "9 December 2026". */
+export const formatDate = (date: Date) => dateFormat.format(date);
+
+/** A date as a `<time datetime>` value: "2026-12-09". */
+export const isoDate = (date: Date) => date.toISOString().slice(0, 10);

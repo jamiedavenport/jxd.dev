@@ -20,15 +20,13 @@
 # Sections hidden for now (2026-12-07). Temporary (302), so they can come back at the same URLs.
 /work /services/ 302
 /work/ /services/ 302
-/blog /services/ 302
-/blog/ /services/ 302
-/writing /services/ 302
-/writing/ /services/ 302
+/writing /blog/ 302
+/writing/ /blog/ 302
 /careers / 302
 /careers/ / 302
 /about / 302
 /about/ / 302
-/rss.xml /services/ 302
+/rss.xml /blog/rss.xml 301
 /locations/hamburg /locations/ 302
 /locations/hamburg/ /locations/ 302
 /guides /services/ 302
@@ -36,12 +34,32 @@
 /compare /services/ 302
 /compare/ /services/ 302
 
+# Posts from the earlier blog, hidden for now (2026-12-09). The blog is back, so each one goes to its
+# hub; a splat would hide the new posts.
+/blog/background-jobs-tanstack-start-pg-boss /blog/ 302
+/blog/background-jobs-tanstack-start-pg-boss/ /blog/ 302
+/blog/companies-house-sdk /blog/ 302
+/blog/companies-house-sdk/ /blog/ 302
+/blog/interactive-tutorials-web-containers /blog/ 302
+/blog/interactive-tutorials-web-containers/ /blog/ 302
+/blog/laravel-vercel-example /blog/ 302
+/blog/laravel-vercel-example/ /blog/ 302
+/blog/mistakes-as-founder /blog/ 302
+/blog/mistakes-as-founder/ /blog/ 302
+/blog/o11y-start-better-stack /blog/ 302
+/blog/o11y-start-better-stack/ /blog/ 302
+/blog/playwright-tanstack-form /blog/ 302
+/blog/playwright-tanstack-form/ /blog/ 302
+/blog/start-on-bun /blog/ 302
+/blog/start-on-bun/ /blog/ 302
+/blog/tsrx-tanstack-start /blog/ 302
+/blog/tsrx-tanstack-start/ /blog/ 302
+
 # Whole sections that no longer exist.
 /products/* /tools/ 301
 /project/* /tools/ 301
 /work/* /services/ 302
-/blog/* /services/ 302
-/writing/* /services/ 302
+/writing/* /blog/ 302
 /guides/* /services/ 302
 /compare/* /services/ 302
 

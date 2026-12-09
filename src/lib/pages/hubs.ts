@@ -83,4 +83,19 @@ export const hubs = {
     drawing: "stack",
     photo: photos.components,
   },
+  blog: {
+    title: "Blog",
+    description:
+      "Notes from JXD on building software with AI agents: the tools we make for it, what works, what does not, and the code and reasoning behind each one.",
+    hero: {
+      lead: "Our blog.",
+      rest: "Notes from the work.",
+      description:
+        "What we learn building software with AI agents, written up with the code and the reasoning, so your team can use it too.",
+      primary: false,
+      secondary: { href: `${sections.blog.href}rss.xml`, label: "Follow by RSS" },
+    },
+    drawing: "papers",
+    photo: photos.notebook,
+  },
 } satisfies Partial<Record<Section, Hub>>;

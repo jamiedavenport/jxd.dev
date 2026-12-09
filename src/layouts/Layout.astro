@@ -4,7 +4,7 @@
 import "@/styles/global.css";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
-import type { Link } from "@/lib/catalog";
+import { sections, type Link } from "@/lib/catalog";
 import { tokenHex } from "@/lib/colour";
 import type { Hue } from "@/lib/hues";
 import { ogCard, ogImagePath } from "@/lib/og";
@@ -99,6 +99,12 @@ const structuredData = pageGraph({
         />
       </>
     )}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} blog`}
+      href={`${sections.blog.href}rss.xml`}
+    />
     <link rel="icon" type="image/svg+xml" href={site.mark} />
     <link
       rel="preload"

@@ -24,6 +24,16 @@ The files that hold the site's pages, copy, layouts, styles and design system pa
 - Services, audiences (`/for/`), locations, company pages, stack pages and tools each have their own file.
 - The hub pages live in `hubs.ts`, and the Open studio pages in `studio.ts`.
 
+## Blog
+
+`/blog/` lists every post in the `blog` content collection, newest first. [design/adding.md](../design/adding.md) gives the steps to add a post.
+
+- `src/content.config.ts`: the collection and its schema. `src/content/blog/`: the posts, as MDX.
+- `src/lib/blog.ts`: the posts to build (no drafts in production), each post's address and the date format.
+- `src/pages/blog/`: the hub, one page per post, and `rss.xml`, which `Layout` links from every page.
+- `src/components/blog/`: the code block and table each post's Markdown maps to.
+- Retired posts from the earlier blog redirect to `/blog/` one by one in `public/_redirects`.
+
 ## Layouts
 
 `src/layouts/` holds the page skeletons. Every page renders inside `Layout`.
