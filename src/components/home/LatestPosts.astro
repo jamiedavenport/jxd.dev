@@ -1,22 +1,17 @@
 ---
-// The three newest blog posts, as rows with their dates, and a link to the blog. Renders nothing
-// until the first post is published.
-import Rows from "@/components/Rows.astro";
+// The three newest blog posts, in the blog's own list, and a link to the blog. Renders nothing until the
+// first post is published.
+import PostList from "@/components/blog/PostList.astro";
 import Section from "@/components/Section.astro";
-import { formatDate, postHref, posts } from "@/lib/blog";
+import { posts } from "@/lib/blog";
 import { sections } from "@/lib/catalog";
 import { latestPosts } from "@/lib/home";
 
-const items = (await posts()).slice(0, 3).map((post) => ({
-  label: formatDate(post.data.publishedAt),
-  title: post.data.title,
-  body: post.data.description,
-  href: postHref(post),
-}));
+const latest = (await posts()).slice(0, 3);
 ---
 
 {
-  items.length > 0 && (
+  latest.length > 0 && (
     <Section
       id="blog"
       titleId="blog-title"
@@ -24,7 +19,7 @@ const items = (await posts()).slice(0, 3).map((post) => ({
       rest={latestPosts.rest}
       link={{ href: sections.blog.href, label: "All posts" }}
     >
-      <Rows items={items} />
+      <PostList posts={latest} />
     </Section>
   )
 }

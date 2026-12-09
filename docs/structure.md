@@ -32,7 +32,7 @@ The files that hold the site's pages, copy, layouts, styles and design system pa
 - `src/content/authors/`: one JSON file per author, with their photo from `src/assets/people/`.
 - `src/lib/blog.ts`: the posts to build (no drafts in production), each post's address, dates and reading time.
 - `src/pages/blog/`: the hub, one page per post, and `rss.xml`, which `Layout` links from every page.
-- `src/components/blog/`: the byline, and the code block, table and cell each post's Markdown maps to.
+- `src/components/blog/`: the post list, the byline, and the code block, table and cell each post's Markdown maps to.
 - Retired posts from the earlier blog redirect to `/blog/` one by one in `public/_redirects`.
 
 ## Layouts

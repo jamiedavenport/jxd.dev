@@ -1,0 +1,30 @@
+---
+// Blog posts as a single column, newest first: each a line with its date and reading time, the title,
+// then its description, with the whole post as the link. /blog/ lists every post; the homepage passes
+// the three newest.
+import CodeText from "@/components/CodeText.astro";
+import { formatDate, isoDate, postHref, readingMinutes, type Post } from "@/lib/blog";
+
+type Props = { posts: Post[] };
+
+const { posts } = Astro.props;
+---
+
+<ul class="grid max-w-3xl gap-y-12" role="list">
+  {
+    posts.map((post) => (
+      <li>
+        <a href={postHref(post)} class="group block focus-ring focus-visible:outline-offset-4">
+          <p class="type-label text-muted tabular-nums">
+            <time datetime={isoDate(post.data.publishedAt)}>{formatDate(post.data.publishedAt)}</time> ·{" "}
+            {readingMinutes(post.body)} min read
+          </p>
+          <h3 class="mt-3 type-subheading text-balance group-fade">{post.data.title}</h3>
+          <p class="mt-3 max-w-prose type-body text-muted">
+            <CodeText text={post.data.description} />
+          </p>
+        </a>
+      </li>
+    ))
+  }
+</ul>
