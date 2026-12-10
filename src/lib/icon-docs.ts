@@ -90,6 +90,11 @@ export const differences = [
       "The growth stages fill their blocks, because the fill is the meaning: one, two or three blocks filled. The blocks are sized so the heaviest stage stays within the weight of Lucide's icons.",
   },
   {
+    name: "Brand marks",
+    value:
+      "Lucide dropped brand icons, so GitHub and LinkedIn are drawn here. LinkedIn sits on the pixel grid. GitHub keeps Lucide's retired drawing on whole units, because the cat has no straight edge but its legs and moving them breaks the drawing.",
+  },
+  {
     name: "Big Ben",
     value:
       "The clock stage has a radius of 1, not 2, and 1px of space around its face at 16px. Radius 2 turned the tower into a lantern; Lucide's own tie-break puts clarity first.",

@@ -25,6 +25,7 @@ Add an icon in this order: look in Lucide, draw one only when Lucide has nothing
 - Find it in Lucide first. Import it in [src/lib/icons.ts](../src/lib/icons.ts) and add it to `icons` under a short camelCase name.
 - Only when Lucide has nothing that fits, draw it in [src/lib/custom-icons.ts](../src/lib/custom-icons.ts), following the rules below.
 - Add a drawn icon to `customIconData` and `customIcons`.
+- Lucide has no brand icons. GitHub and LinkedIn are drawn there, and GitHub keeps Lucide's retired drawing on whole units.
 - Check it on `/studio/icons/` (keyline grid and Visual check), then run `bun run build` and `bun run test:e2e`.
 - [tests/icons.spec.ts](../tests/icons.spec.ts) fails when a custom icon's ink is more than 15% outside Lucide's range.
 

@@ -1,5 +1,6 @@
 ---
-// The site footer: contact details, every page group, the legal links and the skyline watermark.
+// The site footer: contact details, GitHub and LinkedIn, every page group, the legal links and the skyline watermark.
+import Icon, { type IconName } from "@/components/Icon.astro";
 import Logo from "@/components/Logo.astro";
 import Skyline from "@/components/Skyline.astro";
 import { footerColumns, legalLinks } from "@/lib/catalog";
@@ -8,6 +9,10 @@ import { newTabAttrs } from "@/lib/text";
 
 const year = new Date().getFullYear();
 const linkClass = "inline-flex min-h-10 items-center focus-ring link-fade";
+const socialLinks: { href: string; label: string; icon: IconName }[] = [
+  { href: site.githubURL, label: "JXD on GitHub", icon: "github" },
+  { href: site.linkedinURL, label: "JXD on LinkedIn", icon: "linkedin" },
+];
 ---
 
 <footer class="mt-8 border-t border-line type-small text-muted">
@@ -23,9 +28,22 @@ const linkClass = "inline-flex min-h-10 items-center focus-ring link-fade";
           <li>
             <a href={site.bookingURL} {...newTabAttrs(site.bookingURL)} class={linkClass}>Book a call</a>
           </li>
-          <li>
-            <a href={site.githubURL} {...newTabAttrs(site.githubURL)} class={linkClass}>GitHub</a>
-          </li>
+        </ul>
+        <ul class="mt-2 flex" role="list">
+          {
+            socialLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  {...newTabAttrs(link.href)}
+                  aria-label={link.label}
+                  class="flex size-11 items-center focus-ring link-fade"
+                >
+                  <Icon name={link.icon} />
+                </a>
+              </li>
+            ))
+          }
         </ul>
       </div>
       {

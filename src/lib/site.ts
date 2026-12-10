@@ -16,6 +16,7 @@ export const site = {
   email: "hello@jxd.dev",
   bookingURL: "https://cal.com/jamiedavenport/chat-with-jxd",
   githubURL: "https://github.com/jxd-ltd",
+  linkedinURL: "https://www.linkedin.com/company/jxd-dev",
   mark: "/images/jxd.svg",
   /** Where JXD works, as the footer, the about facts and the contact page print it. */
   location: "London and Leeds, working worldwide",
