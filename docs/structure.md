@@ -15,7 +15,7 @@ The files that hold the site's pages, copy, layouts, styles and design system pa
 - `lookup()` and `pick()` find catalog entries by slug and fail the build on a typo.
 - `src/lib/content-types.ts`: the shapes the copy shares (`Heading`, `Hero`, `PageCopy`, `HeroArt`, `Point`, `Step`, `Stat`, `Fact`, `Question`, `Quote`).
 - `src/lib/policystack.ts`: PolicyStack config for `/privacy/` and `/cookies/`.
-- `public/`: assets copied directly into the build.
+- `public/`: assets copied directly into the build. `public/images/jxd-linkedin-cover.png` is the LinkedIn cover, drawn from the footer skyline.
 
 ## Page copy
 
